@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff6e9">
+  <meta name="color-scheme" content="only light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Home and Work assistant</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icoon-192.png">
+  <link rel="apple-touch-icon" href="icoon-192.png">
+  <style>
+    html,body{margin:0;height:100%;background:#fff6e9;overflow:hidden}
+    /* --balk: hoeveel pixels de Google-melding bovenaan wordt weggeschoven (0 = niets) */
+    :root{--balk:0px}
+    iframe{position:fixed;left:0;right:0;top:calc(-1 * var(--balk));width:100%;height:calc(100% + var(--balk));border:0;
+      padding-top:env(safe-area-inset-top);box-sizing:border-box;background:#fff6e9}
+  </style>
+</head>
+<body>
+  <!-- De link naar jouw web-app (eindigt op /exec) -->
+  <iframe id="app" allow="fullscreen" title="Home and Work assistant"
+    src="https://script.google.com/macros/s/AKfycbwCWhS_-4BLOKbHmw8MvrzVvuwdVojvb_JmLibv_TCefMbfkV6_eInpqjt1P313oWxFJA/exec"></iframe>
+  <script>
+    // Banner wegschuiven: zet ?balk=48 achter de link van deze pagina (wordt op dit apparaat onthouden). ?balk=0 zet het terug.
+    try {
+      var q = new URLSearchParams(location.search).get('balk');
+      if (q !== null) localStorage.setItem('balk', String(parseInt(q, 10) || 0));
+      var b = parseInt(localStorage.getItem('balk') || '0', 10);
+      document.documentElement.style.setProperty('--balk', b + 'px');
+    } catch (e) {}
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  </script>
+</body>
+</html>
