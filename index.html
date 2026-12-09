@@ -23,7 +23,12 @@
     #fotoLaag{position:fixed;inset:0;z-index:1000;background:#111;pointer-events:none;display:none;font-family:'Nunito','Segoe UI',sans-serif}
     #fotoLaag.aan{display:block}
     #fotoLaag.nacht{display:none}
-    #fotoLaag .f{position:absolute;inset:0;background:#111 center/contain no-repeat;opacity:0;transition:opacity 1.5s}
+    #fotoLaag{overflow:hidden}
+    #fotoLaag .f{position:absolute;inset:0;background:#111;opacity:0;transition:opacity 1.5s}
+    #fotoLaag .f .ach{position:absolute;inset:-60px;background:center/cover no-repeat;filter:blur(35px) brightness(.45)}
+    #fotoLaag .f .vg{position:absolute;inset:0;background:center/contain no-repeat}
+    #fotoLaag.vul .f .vg{background-size:cover}
+    #fotoLaag.vul .f .ach{display:none}
     #fotoLaag .f.zicht{opacity:1}
     #fotoLaag .info{position:absolute;left:0;right:0;bottom:0;padding:32px 40px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55))}
     #kTijd{font-size:110px;font-weight:200;line-height:1}
@@ -39,6 +44,8 @@
     #instPaneel .irij{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
     #instPaneel button{font:600 13px 'Nunito','Segoe UI',sans-serif;padding:6px 11px;border:1px solid #d9cbb6;border-radius:8px;background:#fff7ee;color:#3a2a1a;cursor:pointer}
     #instPaneel .ikop button{border:none;background:none;font-size:16px;padding:2px 6px}
+    #instPaneel select{font:600 13px 'Nunito','Segoe UI',sans-serif;padding:5px 8px;border:1px solid #d9cbb6;border-radius:8px;background:#fff;color:#3a2a1a}
+    #instPaneel .iveld{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
     #instPaneel .imeld{color:#b3261e;margin-top:6px;font-size:13px}
     #instPaneel .iklein{color:#8a7a6a;font-size:12px;margin-top:10px}
   </style>
@@ -47,7 +54,7 @@
   <!-- De link naar jouw web-app (eindigt op /exec) -->
   <iframe id="app" allow="fullscreen" title="Home and Work assistant"
     src="https://script.google.com/macros/s/AKfycbwCWhS_-4BLOKbHmw8MvrzVvuwdVojvb_JmLibv_TCefMbfkV6_eInpqjt1P313oWxFJA/exec"></iframe>
-  <div id="fotoLaag"><div class="f" id="fA"></div><div class="f" id="fB"></div><div class="info"><div id="kTijd"></div><div id="kDatum"></div></div></div>
+  <div id="fotoLaag"><div class="f" id="fA"><div class="ach"></div><div class="vg"></div></div><div class="f" id="fB"><div class="ach"></div><div class="vg"></div></div><div class="info"><div id="kTijd"></div><div id="kDatum"></div></div></div>
   <button id="tandwiel" type="button" title="Instellingen" aria-label="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <div id="instPaneel">
     <div class="ikop"><b>Instellingen</b><button id="iSluit" type="button" aria-label="Sluiten">✕</button></div>
@@ -55,6 +62,8 @@
     <div id="iStatus"></div>
     <div class="irij"><button id="iKies" type="button"></button><button id="iActiveer" type="button" style="display:none">Toestemming geven</button><button id="iLos" type="button" style="display:none">Loskoppelen</button></div>
     <div class="imeld" id="iMeld"></div>
+    <div class="iveld"><label for="iWeergave">Weergave</label><select id="iWeergave"><option value="rand">Hele foto, rand vervaagd</option><option value="vul">Scherm vullen (bijsnijden)</option></select></div>
+    <div class="iveld"><label for="iSec">Foto wisselt elke</label><select id="iSec"><option value="10">10 seconden</option><option value="15">15 seconden</option><option value="30">30 seconden</option><option value="60">1 minuut</option><option value="300">5 minuten</option><option value="900">15 minuten</option></select></div>
     <div class="iklein">Zonder gekoppelde map (of als die niet bereikbaar is) toont de screensaver de foto's uit Google Drive.</div>
   </div>
   <script>
@@ -77,7 +86,9 @@
     (function () {
       if (!window.showDirectoryPicker) return;
       var laag = document.getElementById('fotoLaag'), wiel = document.getElementById('tandwiel'), paneel = document.getElementById('instPaneel');
-      var handle = null, mag = false, lijst = [], pos = 0, laagNr = 0, urls = [null, null], tFoto = 0, tKlok = 0, fouten = 0, wantsAan = false, sec = 15;
+      var handle = null, mag = false, lijst = [], pos = 0, laagNr = 0, urls = [null, null], tFoto = 0, tKlok = 0, fouten = 0, wantsAan = false, appSec = 15;
+      function opg(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+      function sec() { return Number(opg('hwa-sec', '')) || appSec; }
       function db() {
         return new Promise(function (ok, fout) {
           var r = indexedDB.open('hwa-fotos', 1);
@@ -126,6 +137,17 @@
       $i('iLos').addEventListener('click', function () {
         bewaar(null).then(function () { handle = null; mag = false; stop(); ververs(); });
       });
+      $i('iWeergave').value = opg('hwa-weergave', 'rand');
+      $i('iSec').value = String(sec());
+      if (!$i('iSec').value) $i('iSec').value = '15';
+      $i('iWeergave').addEventListener('change', function () {
+        try { localStorage.setItem('hwa-weergave', this.value); } catch (e) {}
+        laag.classList.toggle('vul', this.value === 'vul');
+      });
+      $i('iSec').addEventListener('change', function () {
+        try { localStorage.setItem('hwa-sec', this.value); } catch (e) {}
+        if (laag.classList.contains('aan')) { clearInterval(tFoto); tFoto = setInterval(volgende, Math.max(5, sec()) * 1000); }
+      });
       haal().then(function (h) {
         handle = h;
         if (!h) return ververs();
@@ -157,7 +179,7 @@
         h.getFile().then(function (f) {
           var url = URL.createObjectURL(f), nieuw = document.getElementById(laagNr ? 'fB' : 'fA'), oud = document.getElementById(laagNr ? 'fA' : 'fB');
           if (urls[laagNr]) URL.revokeObjectURL(urls[laagNr]);
-          urls[laagNr] = url; nieuw.style.backgroundImage = 'url("' + url + '")';
+          urls[laagNr] = url; nieuw.querySelector('.vg').style.backgroundImage = 'url("' + url + '")'; nieuw.querySelector('.ach').style.backgroundImage = 'url("' + url + '")';
           nieuw.classList.add('zicht'); oud.classList.remove('zicht'); laagNr = 1 - laagNr; fouten = 0;
         }).catch(function () { if (++fouten >= 3) stop(); else volgende(); });
       }
@@ -168,13 +190,13 @@
           if (!wantsAan || !l.length) return;   // map leeg of intussen alweer uit
           lijst = schud(l); pos = 0; fouten = 0;
           laag.classList.add('aan'); klok(); clearInterval(tKlok); tKlok = setInterval(klok, 1000);
-          volgende(); clearInterval(tFoto); tFoto = setInterval(volgende, Math.max(5, sec) * 1000);
+          volgende(); clearInterval(tFoto); tFoto = setInterval(volgende, Math.max(5, sec()) * 1000);
         }).catch(function () { /* G: niet beschikbaar: gewone screensaver blijft */ });
       }
       window.addEventListener('message', function (e) {
         var d = e.data;
         if (!d || typeof d !== 'object') return;
-        if (d.hwa === 'saver') { wantsAan = !!d.aan; if (d.aan) { sec = Number(d.sec) || 15; start(); } else stop(); }
+        if (d.hwa === 'saver') { wantsAan = !!d.aan; if (d.aan) { appSec = Number(d.sec) || 15; laag.classList.toggle('vul', opg('hwa-weergave', 'rand') === 'vul'); start(); } else stop(); }
         else if (d.hwa === 'nacht') laag.classList.toggle('nacht', !!d.aan);
       });
     })();
