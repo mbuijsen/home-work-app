@@ -8,6 +8,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Home and Work assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@200;400;700&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icoon-192.png">
   <link rel="apple-touch-icon" href="icoon-192.png">
@@ -17,12 +19,24 @@
     :root{--balk:0px}
     iframe{position:fixed;left:0;right:0;top:calc(-1 * var(--balk));width:100%;height:calc(100% + var(--balk));border:0;
       padding-top:env(safe-area-inset-top);box-sizing:border-box;background:#fff6e9}
+    /* Zakelijke foto's uit een lokale map (alleen laptop, Chrome/Edge). Alleen beeld: klikken gaat door naar de app. */
+    #fotoLaag{position:fixed;inset:0;z-index:1000;background:#111;pointer-events:none;display:none;font-family:'Nunito','Segoe UI',sans-serif}
+    #fotoLaag.aan{display:block}
+    #fotoLaag.nacht{display:none}
+    #fotoLaag .f{position:absolute;inset:0;background:#111 center/contain no-repeat;opacity:0;transition:opacity 1.5s}
+    #fotoLaag .f.zicht{opacity:1}
+    #fotoLaag .info{position:absolute;left:0;right:0;bottom:0;padding:32px 40px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+    #kTijd{font-size:110px;font-weight:200;line-height:1}
+    #kDatum{font-size:24px;opacity:.9}
+    #mapKnop{position:fixed;right:12px;bottom:12px;z-index:900;display:none;padding:7px 12px;border:1px solid #d9cbb6;border-radius:999px;background:rgba(255,255,255,.92);color:#5b4636;font:600 13px 'Nunito','Segoe UI',sans-serif;cursor:pointer}
   </style>
 </head>
 <body>
   <!-- De link naar jouw web-app (eindigt op /exec) -->
   <iframe id="app" allow="fullscreen" title="Home and Work assistant"
     src="https://script.google.com/macros/s/AKfycbwCWhS_-4BLOKbHmw8MvrzVvuwdVojvb_JmLibv_TCefMbfkV6_eInpqjt1P313oWxFJA/exec"></iframe>
+  <div id="fotoLaag"><div class="f" id="fA"></div><div class="f" id="fB"></div><div class="info"><div id="kTijd"></div><div id="kDatum"></div></div></div>
+  <button id="mapKnop" type="button"></button>
   <script>
     // Banner wegschuiven: zet ?balk=48 achter de link van deze pagina (wordt op dit apparaat onthouden). ?balk=0 zet het terug.
     try {
@@ -38,6 +52,84 @@
         document.querySelector('meta[name="theme-color"]').setAttribute('content', d.kleur);
       }
     });
+    // ---------- Zakelijke foto's uit een lokale map (bijv. G:\Projectleiding\MB\#Achtergronden) ----------
+    // Eenmalig de map kiezen met de knop rechtsonder; Chrome onthoudt de keuze. Is de map er niet (thuis), dan blijft de gewone screensaver.
+    (function () {
+      if (!window.showDirectoryPicker) return;
+      var knop = document.getElementById('mapKnop'), laag = document.getElementById('fotoLaag');
+      var handle = null, mag = false, lijst = [], pos = 0, laagNr = 0, urls = [null, null], tFoto = 0, tKlok = 0, fouten = 0, wantsAan = false, sec = 15;
+      function db() {
+        return new Promise(function (ok, fout) {
+          var r = indexedDB.open('hwa-fotos', 1);
+          r.onupgradeneeded = function () { r.result.createObjectStore('k'); };
+          r.onsuccess = function () { ok(r.result); }; r.onerror = function () { fout(r.error); };
+        });
+      }
+      function bewaar(h) { return db().then(function (d) { return new Promise(function (ok) { var t = d.transaction('k', 'readwrite'); t.objectStore('k').put(h, 'map'); t.oncomplete = ok; t.onerror = ok; }); }); }
+      function haal() { return db().then(function (d) { return new Promise(function (ok) { var q = d.transaction('k').objectStore('k').get('map'); q.onsuccess = function () { ok(q.result || null); }; q.onerror = function () { ok(null); }; }); }); }
+      function knopTekst() {
+        if (!handle) { knop.textContent = 'Fotomap koppelen'; knop.style.display = 'block'; }
+        else if (!mag) { knop.textContent = 'Fotomap activeren'; knop.style.display = 'block'; }
+        else knop.style.display = 'none';
+      }
+      knop.addEventListener('click', function () {
+        var p = handle ? Promise.resolve(handle) : window.showDirectoryPicker({ id: 'hwa-achtergronden', mode: 'read' });
+        p.then(function (h) {
+          handle = h; return bewaar(h).then(function () { return h.requestPermission({ mode: 'read' }); });
+        }).then(function (r) { mag = r === 'granted'; knopTekst(); }).catch(function () { knopTekst(); });
+      });
+      haal().then(function (h) {
+        handle = h;
+        if (!h) return knopTekst();
+        return h.queryPermission({ mode: 'read' }).then(function (r) { mag = r === 'granted'; knopTekst(); });
+      }).catch(function () {});
+      function scan(dir, diepte, uit) {
+        var it = dir.entries();
+        function stap() {
+          return it.next().then(function (r) {
+            if (r.done) return uit;
+            var naam = r.value[0], h = r.value[1];
+            if (naam.charAt(0) === '.') return stap();
+            if (h.kind === 'file' && /\.(jpe?g|png|webp|gif|bmp)$/i.test(naam)) { uit.push(h); return stap(); }
+            if (h.kind === 'directory' && diepte < 2) return scan(h, diepte + 1, uit).then(stap);
+            return stap();
+          });
+        }
+        return stap();
+      }
+      function schud(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+      function klok() {
+        var n = new Date();
+        document.getElementById('kTijd').textContent = ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2);
+        document.getElementById('kDatum').textContent = n.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+      }
+      function volgende() {
+        if (!lijst.length) return stop();
+        var h = lijst[pos % lijst.length]; pos++;
+        h.getFile().then(function (f) {
+          var url = URL.createObjectURL(f), nieuw = document.getElementById(laagNr ? 'fB' : 'fA'), oud = document.getElementById(laagNr ? 'fA' : 'fB');
+          if (urls[laagNr]) URL.revokeObjectURL(urls[laagNr]);
+          urls[laagNr] = url; nieuw.style.backgroundImage = 'url("' + url + '")';
+          nieuw.classList.add('zicht'); oud.classList.remove('zicht'); laagNr = 1 - laagNr; fouten = 0;
+        }).catch(function () { if (++fouten >= 3) stop(); else volgende(); });
+      }
+      function stop() { clearInterval(tFoto); clearInterval(tKlok); laag.classList.remove('aan'); }
+      function start() {
+        if (!handle || !mag) return;
+        scan(handle, 0, []).then(function (l) {
+          if (!wantsAan || !l.length) return;   // map leeg of intussen alweer uit
+          lijst = schud(l); pos = 0; fouten = 0;
+          laag.classList.add('aan'); klok(); clearInterval(tKlok); tKlok = setInterval(klok, 1000);
+          volgende(); clearInterval(tFoto); tFoto = setInterval(volgende, Math.max(5, sec) * 1000);
+        }).catch(function () { /* G: niet beschikbaar: gewone screensaver blijft */ });
+      }
+      window.addEventListener('message', function (e) {
+        var d = e.data;
+        if (!d || typeof d !== 'object') return;
+        if (d.hwa === 'saver') { wantsAan = !!d.aan; if (d.aan) { sec = Number(d.sec) || 15; start(); } else stop(); }
+        else if (d.hwa === 'nacht') laag.classList.toggle('nacht', !!d.aan);
+      });
+    })();
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
   </script>
 </body>
