@@ -28,7 +28,19 @@
     #fotoLaag .info{position:absolute;left:0;right:0;bottom:0;padding:32px 40px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55))}
     #kTijd{font-size:110px;font-weight:200;line-height:1}
     #kDatum{font-size:24px;opacity:.9}
-    #mapKnop{position:fixed;right:12px;bottom:12px;z-index:900;display:none;padding:7px 12px;border:1px solid #d9cbb6;border-radius:999px;background:rgba(255,255,255,.92);color:#5b4636;font:600 13px 'Nunito','Segoe UI',sans-serif;cursor:pointer}
+    #tandwiel{position:fixed;right:10px;bottom:10px;z-index:900;display:none;width:34px;height:34px;padding:0;border:1px solid #d9cbb6;border-radius:50%;background:rgba(255,255,255,.88);color:#5b4636;cursor:pointer;opacity:.6}
+    #tandwiel:hover,#tandwiel.open{opacity:1}
+    #tandwiel svg{width:20px;height:20px;display:block;margin:auto}
+    #tandwiel.let::after{content:'';position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:#ff3b30;border:2px solid #fff}
+    #instPaneel{position:fixed;right:10px;bottom:52px;z-index:950;width:340px;max-width:calc(100vw - 20px);background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.25);padding:14px 16px;font:14px/1.4 'Nunito','Segoe UI',sans-serif;color:#3a2a1a;display:none}
+    #instPaneel.open{display:block}
+    #instPaneel .ikop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:16px}
+    #instPaneel .ititel{font-weight:700;margin:8px 0 4px}
+    #instPaneel .irij{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    #instPaneel button{font:600 13px 'Nunito','Segoe UI',sans-serif;padding:6px 11px;border:1px solid #d9cbb6;border-radius:8px;background:#fff7ee;color:#3a2a1a;cursor:pointer}
+    #instPaneel .ikop button{border:none;background:none;font-size:16px;padding:2px 6px}
+    #instPaneel .imeld{color:#b3261e;margin-top:6px;font-size:13px}
+    #instPaneel .iklein{color:#8a7a6a;font-size:12px;margin-top:10px}
   </style>
 </head>
 <body>
@@ -36,7 +48,15 @@
   <iframe id="app" allow="fullscreen" title="Home and Work assistant"
     src="https://script.google.com/macros/s/AKfycbwCWhS_-4BLOKbHmw8MvrzVvuwdVojvb_JmLibv_TCefMbfkV6_eInpqjt1P313oWxFJA/exec"></iframe>
   <div id="fotoLaag"><div class="f" id="fA"></div><div class="f" id="fB"></div><div class="info"><div id="kTijd"></div><div id="kDatum"></div></div></div>
-  <button id="mapKnop" type="button"></button>
+  <button id="tandwiel" type="button" title="Instellingen" aria-label="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  <div id="instPaneel">
+    <div class="ikop"><b>Instellingen</b><button id="iSluit" type="button" aria-label="Sluiten">✕</button></div>
+    <div class="ititel">Screensaver-foto's (map op deze computer)</div>
+    <div id="iStatus"></div>
+    <div class="irij"><button id="iKies" type="button"></button><button id="iActiveer" type="button" style="display:none">Toestemming geven</button><button id="iLos" type="button" style="display:none">Loskoppelen</button></div>
+    <div class="imeld" id="iMeld"></div>
+    <div class="iklein">Zonder gekoppelde map (of als die niet bereikbaar is) toont de screensaver de foto's uit Google Drive.</div>
+  </div>
   <script>
     // Banner wegschuiven: zet ?balk=48 achter de link van deze pagina (wordt op dit apparaat onthouden). ?balk=0 zet het terug.
     try {
@@ -56,7 +76,7 @@
     // Eenmalig de map kiezen met de knop rechtsonder; Chrome onthoudt de keuze. Is de map er niet (thuis), dan blijft de gewone screensaver.
     (function () {
       if (!window.showDirectoryPicker) return;
-      var knop = document.getElementById('mapKnop'), laag = document.getElementById('fotoLaag');
+      var laag = document.getElementById('fotoLaag'), wiel = document.getElementById('tandwiel'), paneel = document.getElementById('instPaneel');
       var handle = null, mag = false, lijst = [], pos = 0, laagNr = 0, urls = [null, null], tFoto = 0, tKlok = 0, fouten = 0, wantsAan = false, sec = 15;
       function db() {
         return new Promise(function (ok, fout) {
@@ -65,24 +85,52 @@
           r.onsuccess = function () { ok(r.result); }; r.onerror = function () { fout(r.error); };
         });
       }
-      function bewaar(h) { return db().then(function (d) { return new Promise(function (ok) { var t = d.transaction('k', 'readwrite'); t.objectStore('k').put(h, 'map'); t.oncomplete = ok; t.onerror = ok; }); }); }
+      function bewaar(h) { return db().then(function (d) { return new Promise(function (ok) { var t = d.transaction('k', 'readwrite'); if (h) t.objectStore('k').put(h, 'map'); else t.objectStore('k').delete('map'); t.oncomplete = ok; t.onerror = ok; }); }); }
       function haal() { return db().then(function (d) { return new Promise(function (ok) { var q = d.transaction('k').objectStore('k').get('map'); q.onsuccess = function () { ok(q.result || null); }; q.onerror = function () { ok(null); }; }); }); }
-      function knopTekst() {
-        if (!handle) { knop.textContent = 'Fotomap koppelen'; knop.style.display = 'block'; }
-        else if (!mag) { knop.textContent = 'Fotomap activeren'; knop.style.display = 'block'; }
-        else knop.style.display = 'none';
+      var $i = function (id) { return document.getElementById(id); };
+      function toon(el, aan) { el.style.display = aan ? '' : 'none'; }
+      function ververs() {
+        wiel.style.display = 'block';
+        wiel.classList.toggle('let', !!handle && !mag);
+        $i('iKies').textContent = handle ? 'Andere map kiezen…' : 'Map kiezen…';
+        toon($i('iActiveer'), !!handle && !mag); toon($i('iLos'), !!handle);
+        if (!handle) { $i('iStatus').textContent = 'Geen map gekoppeld.'; return; }
+        if (!mag) { $i('iStatus').textContent = 'Map: ' + handle.name + ' — toestemming nodig.'; return; }
+        $i('iStatus').textContent = 'Map: ' + handle.name + ' — foto\'s tellen…';
+        scan(handle, 0, []).then(function (l) {
+          $i('iStatus').textContent = 'Map: ' + handle.name + ' — ' + l.length + ' foto\'s gevonden.' + (l.length ? '' : ' Zet er afbeeldingen (jpg, png, webp) in.');
+        }).catch(function () { $i('iStatus').textContent = 'Map: ' + handle.name + ' — niet bereikbaar (is het station verbonden?).'; });
       }
-      knop.addEventListener('click', function () {
-        var p = handle ? Promise.resolve(handle) : window.showDirectoryPicker({ id: 'hwa-achtergronden', mode: 'read' });
-        p.then(function (h) {
+      function meld(t) { $i('iMeld').textContent = t || ''; }
+      wiel.addEventListener('click', function () {
+        var open = !paneel.classList.contains('open');
+        paneel.classList.toggle('open', open); wiel.classList.toggle('open', open); meld('');
+        if (open) {
+          if (handle) handle.queryPermission({ mode: 'read' }).then(function (r) { mag = r === 'granted'; ververs(); }).catch(ververs); else ververs();
+        }
+      });
+      $i('iSluit').addEventListener('click', function () { paneel.classList.remove('open'); wiel.classList.remove('open'); });
+      $i('iKies').addEventListener('click', function () {
+        meld('');
+        window.showDirectoryPicker({ id: 'hwa-achtergronden', mode: 'read' }).then(function (h) {
           handle = h; return bewaar(h).then(function () { return h.requestPermission({ mode: 'read' }); });
-        }).then(function (r) { mag = r === 'granted'; knopTekst(); }).catch(function () { knopTekst(); });
+        }).then(function (r) { mag = r === 'granted'; ververs(); }).catch(function (e) {
+          if (e && e.name === 'AbortError') return;
+          meld('Chrome liet deze map niet toe' + (e && e.message ? ' (' + e.message + ')' : '') + '. Kies een submap, bijvoorbeeld een nieuwe map "Achtergronden" in Afbeeldingen.');
+        });
+      });
+      $i('iActiveer').addEventListener('click', function () {
+        if (!handle) return;
+        handle.requestPermission({ mode: 'read' }).then(function (r) { mag = r === 'granted'; ververs(); }).catch(function () { meld('Toestemming niet gegeven.'); });
+      });
+      $i('iLos').addEventListener('click', function () {
+        bewaar(null).then(function () { handle = null; mag = false; stop(); ververs(); });
       });
       haal().then(function (h) {
         handle = h;
-        if (!h) return knopTekst();
-        return h.queryPermission({ mode: 'read' }).then(function (r) { mag = r === 'granted'; knopTekst(); });
-      }).catch(function () {});
+        if (!h) return ververs();
+        return h.queryPermission({ mode: 'read' }).then(function (r) { mag = r === 'granted'; ververs(); });
+      }).catch(function () { ververs(); });
       function scan(dir, diepte, uit) {
         var it = dir.entries();
         function stap() {
