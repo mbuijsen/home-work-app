@@ -144,11 +144,13 @@
       $i('iWeergave').value = opg('hwa-weergave', 'rand');
       $i('iSec').value = String(sec());
       if (!$i('iSec').value) $i('iSec').value = '15';
+      var appBron = null;
+      function stuurKlok() { try { if (appBron) appBron.postMessage({ hwa: 'klok', stijl: opg('hwa-klok', 'digitaal') }, '*'); } catch (e) {} }
       $i('iKlok').value = opg('hwa-klok', 'digitaal');
       laag.classList.toggle('analoog', $i('iKlok').value === 'analoog');
       $i('iKlok').addEventListener('change', function () {
         try { localStorage.setItem('hwa-klok', this.value); } catch (e) {}
-        laag.classList.toggle('analoog', this.value === 'analoog'); klok();
+        laag.classList.toggle('analoog', this.value === 'analoog'); klok(); stuurKlok();
       });
       $i('iWeergave').addEventListener('change', function () {
         try { localStorage.setItem('hwa-weergave', this.value); } catch (e) {}
@@ -208,8 +210,10 @@
       window.addEventListener('message', function (e) {
         var d = e.data;
         if (!d || typeof d !== 'object') return;
+        if (d.hwa && e.source) appBron = e.source;
         if (d.hwa === 'saver') { wantsAan = !!d.aan; if (d.aan) { appSec = Number(d.sec) || 15; laag.classList.toggle('vul', opg('hwa-weergave', 'rand') === 'vul'); start(); } else stop(); }
         else if (d.hwa === 'nacht') laag.classList.toggle('nacht', !!d.aan);
+        else if (d.hwa === 'vraagKlok') { appBron = e.source; stuurKlok(); }
       });
     })();
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
