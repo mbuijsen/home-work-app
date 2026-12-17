@@ -60,6 +60,7 @@
   <!-- De link naar jouw web-app (eindigt op /exec) -->
   <iframe id="app" allow="fullscreen" title="Home and Work assistant"
     src="https://script.google.com/macros/s/AKfycbwCWhS_-4BLOKbHmw8MvrzVvuwdVojvb_JmLibv_TCefMbfkV6_eInpqjt1P313oWxFJA/exec"></iframe>
+  <canvas id="voorStart" style="position:fixed;inset:0;width:100%;height:100%;z-index:800;transition:opacity .35s"></canvas>
   <div id="fotoLaag"><div class="f" id="fA"><div class="ach"></div><div class="vg"></div></div><div class="f" id="fB"><div class="ach"></div><div class="vg"></div></div><div class="info"><div id="kAnaloog"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="93" fill="none" stroke="#fff" stroke-width="1.4" opacity=".9"/><circle cx="100.0" cy="17.0" r="1.7" fill="#fff"/><circle cx="141.5" cy="28.1" r="1.7" fill="#fff"/><circle cx="171.9" cy="58.5" r="1.7" fill="#fff"/><circle cx="183.0" cy="100.0" r="1.7" fill="#fff"/><circle cx="171.9" cy="141.5" r="1.7" fill="#fff"/><circle cx="141.5" cy="171.9" r="1.7" fill="#fff"/><circle cx="100.0" cy="183.0" r="1.7" fill="#fff"/><circle cx="58.5" cy="171.9" r="1.7" fill="#fff"/><circle cx="28.1" cy="141.5" r="1.7" fill="#fff"/><circle cx="17.0" cy="100.0" r="1.7" fill="#fff"/><circle cx="28.1" cy="58.5" r="1.7" fill="#fff"/><circle cx="58.5" cy="28.1" r="1.7" fill="#fff"/><line id="wU" x1="100" y1="100" x2="100" y2="51" stroke="#fff" stroke-width="3" stroke-linecap="round"/><line id="wM" x1="100" y1="100" x2="100" y2="26" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="100" cy="100" r="2.6" fill="#fff"/></svg><svg id="kSec" viewBox="0 0 200 200"><line x1="100" y1="112" x2="100" y2="20" stroke="#ee7d55" stroke-width="1" stroke-linecap="round"/><circle cx="100" cy="100" r="2.6" fill="#fff"/></svg></div><div id="kTijd"></div><div id="kDatum"></div></div></div>
   <button id="tandwiel" type="button" title="Instellingen" aria-label="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <div id="instPaneel">
@@ -81,6 +82,43 @@
       var b = parseInt(localStorage.getItem('balk') || '0', 10);
       document.documentElement.style.setProperty('--balk', b + 'px');
     } catch (e) {}
+    // Startscherm meteen tonen (zelfde golven als in de app) tot de app zelf zichtbaar is: geen wit gat
+    (function () {
+      var G20 = {"g": [[0, "M105 -11Q68 -11 41.0 17.0Q14 45 14 82Q14 101 18.5 118.0Q23 135 31.0 150.5Q39 166 50 179Q76 212 114.0 239.0Q152 266 193.0 290.0Q234 314 270.0 338.0Q306 362 328.5 390.0Q351 418 351 452Q351 462 346.5 477.5Q342 493 326.0 505.5Q310 518 275 518Q254 518 239.0 512.5Q224 507 215.0 496.5Q206 486 201.5 470.5Q197 455 197 435Q197 414 193.0 394.5Q189 375 170.0 362.5Q151 350 105 350Q60 350 41.0 363.5Q22 377 18.0 398.5Q14 420 14 442Q14 488 31.5 534.0Q49 580 83.0 617.5Q117 655 165.0 678.0Q213 701 274 701Q347 701 406.0 665.5Q465 630 500.0 570.5Q535 511 535 437Q535 388 519.0 348.0Q503 308 477.5 276.5Q452 245 423.0 222.5Q394 200 367.0 185.5Q340 171 322.0 164.0Q304 157 300 157L310 173H468Q491 173 512.0 169.0Q533 165 546.0 145.5Q559 126 559 80Q559 36 545.5 16.5Q532 -3 510.5 -7.0Q489 -11 466 -11Z"], [536, "M286 -22Q216 -22 167.5 2.5Q119 27 89.0 67.0Q59 107 42.5 155.0Q26 203 20.0 251.5Q14 300 14 340Q14 376 20.0 423.0Q26 470 41.5 518.5Q57 567 87.0 608.5Q117 650 165.5 675.5Q214 701 284 701Q352 701 399.5 676.0Q447 651 476.5 610.5Q506 570 522.5 521.5Q539 473 545.0 425.0Q551 377 551 339Q551 299 544.5 250.5Q538 202 521.5 154.0Q505 106 475.5 66.0Q446 26 399.5 2.0Q353 -22 286 -22ZM282 162Q308 162 324.0 174.5Q340 187 349.0 207.0Q358 227 362.0 250.5Q366 274 367.0 296.5Q368 319 368 335V340Q368 398 358.5 437.5Q349 477 330.5 497.5Q312 518 283 518Q253 518 234.0 498.0Q215 478 206.0 438.0Q197 398 197 339Q197 282 206.5 242.5Q216 203 235.0 182.5Q254 162 282 162Z"]], "b": [14, -22, 1087, 701]};
+      var cv = document.getElementById('voorStart'), ctx = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2), W, H, weg = false;
+      var paden = G20.g.map(function (g) { return { x: g[0], p: new Path2D(g[1]) }; }), b = G20.b;
+      function maat() { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; }
+      maat(); window.addEventListener('resize', maat);
+      function golf(x, d, t) { return Math.sin(x * .011 + t * 1.25 + d * 3.1) * .62 + Math.sin(x * .023 - t * .85 + d * 5.3) * .38; }
+      function rijY(x, d, t, hor) { return hor + (H - hor) * Math.pow(d, 1.55) * 1.08 + golf(x, d, t) * (34 + 80 * d); }
+      function twintig(hor, br, kleur) {
+        var sc = br / (b[2] - b[0]), tx = W / 2 - (b[0] + (b[2] - b[0]) / 2) * sc, ty = hor + (b[1] + (b[3] - b[1]) / 2) * sc;
+        ctx.save(); ctx.translate(tx, ty); ctx.scale(sc, -sc); ctx.fillStyle = kleur;
+        paden.forEach(function (q) { ctx.save(); ctx.translate(q.x, 0); ctx.fill(q.p); ctx.restore(); }); ctx.restore();
+      }
+      function frame() {
+        if (weg) return;
+        var t = (Date.now() % 1e8) / 1000, hor = H * .40, br = Math.min(300, W * .72);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#fbf8f1'; ctx.fillRect(0, 0, W, H);
+        var lijn = new Path2D(); lijn.moveTo(-10, rijY(-10, 0, t, hor));
+        for (var x = 0; x <= W + 10; x += 8) lijn.lineTo(x, rijY(x, 0, t, hor));
+        var onder = new Path2D(lijn); onder.lineTo(W + 10, H); onder.lineTo(-10, H); onder.closePath();
+        ctx.fillStyle = '#e6eefc'; ctx.fill(onder); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        for (var r = 1; r < 22; r++) {
+          var d = r / 21;
+          ctx.strokeStyle = 'rgba(' + Math.round(120 - 50 * d) + ',' + Math.round(160 - 50 * d) + ',' + Math.round(240 - 30 * d) + ',' + (.3 + .45 * d).toFixed(2) + ')';
+          ctx.lineWidth = .8 + 2.6 * d; ctx.beginPath();
+          for (var x2 = -10; x2 <= W + 10; x2 += 6) { var y2 = rijY(x2, d, t, hor); if (x2 === -10) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2); }
+          ctx.stroke();
+        }
+        twintig(hor, br, '#4a78d8'); ctx.save(); ctx.clip(onder); twintig(hor, br, '#1c2f7c'); ctx.restore();
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+      function verberg() { if (weg) return; cv.style.opacity = '0'; setTimeout(function () { weg = true; cv.remove(); }, 400); }
+      window.addEventListener('message', function (e) { if (e.data && e.data.hwa) setTimeout(verberg, 150); });
+      setTimeout(verberg, 20000);
+    })();
     // Titelbalk van het venster meekleuren (donker tijdens de screensaver)
     window.addEventListener('message', function (e) {
       var d = e.data;
