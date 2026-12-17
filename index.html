@@ -25,7 +25,7 @@
     #fotoLaag.nacht{display:none}
     #fotoLaag{overflow:hidden}
     #fotoLaag .f{position:absolute;inset:0;background:#111;opacity:0;transition:opacity 1.5s}
-    #fotoLaag .f .ach{position:absolute;inset:-60px;background:center/cover no-repeat;filter:blur(35px) brightness(.45)}
+    #fotoLaag .f .ach{position:absolute;inset:-30px;background:center/cover no-repeat;filter:blur(14px) brightness(.45)}
     #fotoLaag .f .vg{position:absolute;inset:0;background:center/contain no-repeat}
     #fotoLaag.vul .f .vg{background-size:cover}
     #fotoLaag.vul .f .ach{display:none}
@@ -33,7 +33,10 @@
     #fotoLaag .info{position:absolute;left:0;right:0;bottom:0;padding:32px 40px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55))}
     #kTijd{font-size:110px;font-weight:200;line-height:1}
     #kDatum{font-size:24px;opacity:.9}
-    #kAnaloog{display:none;width:210px;height:210px;margin-bottom:10px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45))}
+    #kAnaloog{display:none;position:relative;width:210px;height:210px;margin-bottom:10px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45))}
+    #kAnaloog svg{position:absolute;inset:0;width:100%;height:100%}
+    #kSec{animation:kdraai 60s linear infinite;will-change:transform}
+    @keyframes kdraai{to{transform:rotate(360deg)}}
     #fotoLaag.analoog #kAnaloog{display:block}
     #fotoLaag.analoog #kTijd{display:none}
     #tandwiel{position:fixed;right:10px;bottom:10px;z-index:900;display:none;width:34px;height:34px;padding:0;border:1px solid #d9cbb6;border-radius:50%;background:rgba(255,255,255,.88);color:#5b4636;cursor:pointer;opacity:.6}
@@ -57,7 +60,7 @@
   <!-- De link naar jouw web-app (eindigt op /exec) -->
   <iframe id="app" allow="fullscreen" title="Home and Work assistant"
     src="https://script.google.com/macros/s/AKfycbwCWhS_-4BLOKbHmw8MvrzVvuwdVojvb_JmLibv_TCefMbfkV6_eInpqjt1P313oWxFJA/exec"></iframe>
-  <div id="fotoLaag"><div class="f" id="fA"><div class="ach"></div><div class="vg"></div></div><div class="f" id="fB"><div class="ach"></div><div class="vg"></div></div><div class="info"><svg id="kAnaloog" viewBox="0 0 200 200"><circle cx="100" cy="100" r="93" fill="none" stroke="#fff" stroke-width="1.4" opacity=".9"/><circle cx="100.0" cy="17.0" r="1.7" fill="#fff"/><circle cx="141.5" cy="28.1" r="1.7" fill="#fff"/><circle cx="171.9" cy="58.5" r="1.7" fill="#fff"/><circle cx="183.0" cy="100.0" r="1.7" fill="#fff"/><circle cx="171.9" cy="141.5" r="1.7" fill="#fff"/><circle cx="141.5" cy="171.9" r="1.7" fill="#fff"/><circle cx="100.0" cy="183.0" r="1.7" fill="#fff"/><circle cx="58.5" cy="171.9" r="1.7" fill="#fff"/><circle cx="28.1" cy="141.5" r="1.7" fill="#fff"/><circle cx="17.0" cy="100.0" r="1.7" fill="#fff"/><circle cx="28.1" cy="58.5" r="1.7" fill="#fff"/><circle cx="58.5" cy="28.1" r="1.7" fill="#fff"/><line id="wU" x1="100" y1="100" x2="100" y2="51" stroke="#fff" stroke-width="3" stroke-linecap="round"/><line id="wM" x1="100" y1="100" x2="100" y2="26" stroke="#fff" stroke-width="2" stroke-linecap="round"/><line id="wS" x1="100" y1="112" x2="100" y2="20" stroke="#ee7d55" stroke-width="1" stroke-linecap="round"/><circle cx="100" cy="100" r="2.6" fill="#fff"/></svg><div id="kTijd"></div><div id="kDatum"></div></div></div>
+  <div id="fotoLaag"><div class="f" id="fA"><div class="ach"></div><div class="vg"></div></div><div class="f" id="fB"><div class="ach"></div><div class="vg"></div></div><div class="info"><div id="kAnaloog"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="93" fill="none" stroke="#fff" stroke-width="1.4" opacity=".9"/><circle cx="100.0" cy="17.0" r="1.7" fill="#fff"/><circle cx="141.5" cy="28.1" r="1.7" fill="#fff"/><circle cx="171.9" cy="58.5" r="1.7" fill="#fff"/><circle cx="183.0" cy="100.0" r="1.7" fill="#fff"/><circle cx="171.9" cy="141.5" r="1.7" fill="#fff"/><circle cx="141.5" cy="171.9" r="1.7" fill="#fff"/><circle cx="100.0" cy="183.0" r="1.7" fill="#fff"/><circle cx="58.5" cy="171.9" r="1.7" fill="#fff"/><circle cx="28.1" cy="141.5" r="1.7" fill="#fff"/><circle cx="17.0" cy="100.0" r="1.7" fill="#fff"/><circle cx="28.1" cy="58.5" r="1.7" fill="#fff"/><circle cx="58.5" cy="28.1" r="1.7" fill="#fff"/><line id="wU" x1="100" y1="100" x2="100" y2="51" stroke="#fff" stroke-width="3" stroke-linecap="round"/><line id="wM" x1="100" y1="100" x2="100" y2="26" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="100" cy="100" r="2.6" fill="#fff"/></svg><svg id="kSec" viewBox="0 0 200 200"><line x1="100" y1="112" x2="100" y2="20" stroke="#ee7d55" stroke-width="1" stroke-linecap="round"/><circle cx="100" cy="100" r="2.6" fill="#fff"/></svg></div><div id="kTijd"></div><div id="kDatum"></div></div></div>
   <button id="tandwiel" type="button" title="Instellingen" aria-label="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <div id="instPaneel">
     <div class="ikop"><b>Instellingen</b><button id="iSluit" type="button" aria-label="Sluiten">✕</button></div>
@@ -185,19 +188,31 @@
         document.getElementById('kTijd').textContent = ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2);
         document.getElementById('kDatum').textContent = n.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
         var sec = n.getSeconds(), min = n.getMinutes() + sec / 60, uur = (n.getHours() % 12) + min / 60;
-        [['wU', uur * 30], ['wM', min * 6], ['wS', sec * 6]].forEach(function (w) { var el = document.getElementById(w[0]); if (el) el.setAttribute('transform', 'rotate(' + w[1] + ' 100 100)'); });
+        var ks = document.getElementById('kSec'); if (ks && !ks.dataset.gezet) { ks.style.animationDelay = -(sec + n.getMilliseconds() / 1000) + 's'; ks.dataset.gezet = '1'; }
+        [['wU', uur * 30], ['wM', min * 6]].forEach(function (w) { var el = document.getElementById(w[0]); if (el) el.setAttribute('transform', 'rotate(' + w[1] + ' 100 100)'); });
+      }
+      // foto buiten de hoofdtaak verkleinen tot schermbreedte en vooraf decoderen
+      function verklein(f, br) {
+        if (!window.createImageBitmap) return Promise.resolve(URL.createObjectURL(f));
+        return createImageBitmap(f, { resizeWidth: br, resizeQuality: br < 200 ? 'low' : 'high' }).then(function (bm) {
+          var c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; c.getContext('2d').drawImage(bm, 0, 0); bm.close && bm.close();
+          return new Promise(function (ok) { c.toBlob(function (b) { ok(URL.createObjectURL(b)); }, 'image/jpeg', .9); });
+        }).then(function (url) { var img = new Image(); img.src = url; return (img.decode ? img.decode() : Promise.resolve()).then(function () { return url; }, function () { return url; }); });
       }
       function volgende() {
         if (!lijst.length) return stop();
         var h = lijst[pos % lijst.length]; pos++;
         h.getFile().then(function (f) {
-          var url = URL.createObjectURL(f), nieuw = document.getElementById(laagNr ? 'fB' : 'fA'), oud = document.getElementById(laagNr ? 'fA' : 'fB');
-          if (urls[laagNr]) URL.revokeObjectURL(urls[laagNr]);
-          urls[laagNr] = url; nieuw.querySelector('.vg').style.backgroundImage = 'url("' + url + '")'; nieuw.querySelector('.ach').style.backgroundImage = 'url("' + url + '")';
+          var br = Math.round(Math.min(3840, screen.width * (window.devicePixelRatio || 1)));
+          return Promise.all([verklein(f, br), verklein(f, 64)]);
+        }).then(function (u) {
+          var nieuw = document.getElementById(laagNr ? 'fB' : 'fA'), oud = document.getElementById(laagNr ? 'fA' : 'fB');
+          (urls[laagNr] || []).forEach(function (x) { URL.revokeObjectURL(x); });
+          urls[laagNr] = u; nieuw.querySelector('.vg').style.backgroundImage = 'url("' + u[0] + '")'; nieuw.querySelector('.ach').style.backgroundImage = 'url("' + u[1] + '")';
           nieuw.classList.add('zicht'); oud.classList.remove('zicht'); laagNr = 1 - laagNr; fouten = 0;
         }).catch(function () { if (++fouten >= 3) stop(); else volgende(); });
       }
-      function stop() { clearInterval(tFoto); clearInterval(tKlok); laag.classList.remove('aan'); }
+      function stop() { clearInterval(tFoto); clearInterval(tKlok); laag.classList.remove('aan'); var ks = document.getElementById('kSec'); if (ks) ks.dataset.gezet = ''; }
       function start() {
         if (!handle || !mag) return;
         scan(handle, 0, []).then(function (l) {
