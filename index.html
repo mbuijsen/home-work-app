@@ -33,6 +33,9 @@
     #fotoLaag .info{position:absolute;left:0;right:0;bottom:0;padding:32px 40px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55))}
     #kTijd{font-size:110px;font-weight:200;line-height:1}
     #kDatum{font-size:24px;opacity:.9}
+    #kAnaloog{display:none;width:210px;height:210px;margin-bottom:10px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45))}
+    #fotoLaag.analoog #kAnaloog{display:block}
+    #fotoLaag.analoog #kTijd{display:none}
     #tandwiel{position:fixed;right:10px;bottom:10px;z-index:900;display:none;width:34px;height:34px;padding:0;border:1px solid #d9cbb6;border-radius:50%;background:rgba(255,255,255,.88);color:#5b4636;cursor:pointer;opacity:.6}
     #tandwiel:hover,#tandwiel.open{opacity:1}
     #tandwiel svg{width:20px;height:20px;display:block;margin:auto}
@@ -54,7 +57,7 @@
   <!-- De link naar jouw web-app (eindigt op /exec) -->
   <iframe id="app" allow="fullscreen" title="Home and Work assistant"
     src="https://script.google.com/macros/s/AKfycbwCWhS_-4BLOKbHmw8MvrzVvuwdVojvb_JmLibv_TCefMbfkV6_eInpqjt1P313oWxFJA/exec"></iframe>
-  <div id="fotoLaag"><div class="f" id="fA"><div class="ach"></div><div class="vg"></div></div><div class="f" id="fB"><div class="ach"></div><div class="vg"></div></div><div class="info"><div id="kTijd"></div><div id="kDatum"></div></div></div>
+  <div id="fotoLaag"><div class="f" id="fA"><div class="ach"></div><div class="vg"></div></div><div class="f" id="fB"><div class="ach"></div><div class="vg"></div></div><div class="info"><svg id="kAnaloog" viewBox="0 0 200 200"><circle cx="100" cy="100" r="93" fill="none" stroke="#fff" stroke-width="1.4" opacity=".9"/><circle cx="100.0" cy="17.0" r="1.7" fill="#fff"/><circle cx="141.5" cy="28.1" r="1.7" fill="#fff"/><circle cx="171.9" cy="58.5" r="1.7" fill="#fff"/><circle cx="183.0" cy="100.0" r="1.7" fill="#fff"/><circle cx="171.9" cy="141.5" r="1.7" fill="#fff"/><circle cx="141.5" cy="171.9" r="1.7" fill="#fff"/><circle cx="100.0" cy="183.0" r="1.7" fill="#fff"/><circle cx="58.5" cy="171.9" r="1.7" fill="#fff"/><circle cx="28.1" cy="141.5" r="1.7" fill="#fff"/><circle cx="17.0" cy="100.0" r="1.7" fill="#fff"/><circle cx="28.1" cy="58.5" r="1.7" fill="#fff"/><circle cx="58.5" cy="28.1" r="1.7" fill="#fff"/><line id="wU" x1="100" y1="100" x2="100" y2="51" stroke="#fff" stroke-width="3" stroke-linecap="round"/><line id="wM" x1="100" y1="100" x2="100" y2="26" stroke="#fff" stroke-width="2" stroke-linecap="round"/><line id="wS" x1="100" y1="112" x2="100" y2="20" stroke="#ee7d55" stroke-width="1" stroke-linecap="round"/><circle cx="100" cy="100" r="2.6" fill="#fff"/></svg><div id="kTijd"></div><div id="kDatum"></div></div></div>
   <button id="tandwiel" type="button" title="Instellingen" aria-label="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <div id="instPaneel">
     <div class="ikop"><b>Instellingen</b><button id="iSluit" type="button" aria-label="Sluiten">✕</button></div>
@@ -62,6 +65,7 @@
     <div id="iStatus"></div>
     <div class="irij"><button id="iKies" type="button"></button><button id="iActiveer" type="button" style="display:none">Toestemming geven</button><button id="iLos" type="button" style="display:none">Loskoppelen</button></div>
     <div class="imeld" id="iMeld"></div>
+    <div class="iveld"><label for="iKlok">Klok</label><select id="iKlok"><option value="digitaal">Digitaal (cijfers)</option><option value="analoog">Analoog (wijzers)</option></select></div>
     <div class="iveld"><label for="iWeergave">Weergave</label><select id="iWeergave"><option value="rand">Hele foto, rand vervaagd</option><option value="vul">Scherm vullen (bijsnijden)</option></select></div>
     <div class="iveld"><label for="iSec">Foto wisselt elke</label><select id="iSec"><option value="10">10 seconden</option><option value="15">15 seconden</option><option value="30">30 seconden</option><option value="60">1 minuut</option><option value="300">5 minuten</option><option value="900">15 minuten</option></select></div>
     <div class="iklein">Zonder gekoppelde map (of als die niet bereikbaar is) toont de screensaver de foto's uit Google Drive.</div>
@@ -140,6 +144,12 @@
       $i('iWeergave').value = opg('hwa-weergave', 'rand');
       $i('iSec').value = String(sec());
       if (!$i('iSec').value) $i('iSec').value = '15';
+      $i('iKlok').value = opg('hwa-klok', 'digitaal');
+      laag.classList.toggle('analoog', $i('iKlok').value === 'analoog');
+      $i('iKlok').addEventListener('change', function () {
+        try { localStorage.setItem('hwa-klok', this.value); } catch (e) {}
+        laag.classList.toggle('analoog', this.value === 'analoog'); klok();
+      });
       $i('iWeergave').addEventListener('change', function () {
         try { localStorage.setItem('hwa-weergave', this.value); } catch (e) {}
         laag.classList.toggle('vul', this.value === 'vul');
@@ -172,6 +182,8 @@
         var n = new Date();
         document.getElementById('kTijd').textContent = ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2);
         document.getElementById('kDatum').textContent = n.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+        var sec = n.getSeconds(), min = n.getMinutes() + sec / 60, uur = (n.getHours() % 12) + min / 60;
+        [['wU', uur * 30], ['wM', min * 6], ['wS', sec * 6]].forEach(function (w) { var el = document.getElementById(w[0]); if (el) el.setAttribute('transform', 'rotate(' + w[1] + ' 100 100)'); });
       }
       function volgende() {
         if (!lijst.length) return stop();
