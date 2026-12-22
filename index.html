@@ -145,8 +145,10 @@
       function haal() { return db().then(function (d) { return new Promise(function (ok) { var q = d.transaction('k').objectStore('k').get('map'); q.onsuccess = function () { ok(q.result || null); }; q.onerror = function () { ok(null); }; }); }); }
       var $i = function (id) { return document.getElementById(id); };
       function toon(el, aan) { el.style.display = aan ? '' : 'none'; }
+      var eigen = false;   // de app toont het tandwiel zelf (linksonder / naast verversen)
       function ververs() {
-        wiel.style.display = 'block';
+        wiel.style.display = eigen ? 'none' : 'block';
+        if (appBron) try { appBron.postMessage({ hwa: 'wiel', aan: true, let: !!handle && !mag }, '*'); } catch (x) {}
         wiel.classList.toggle('let', !!handle && !mag);
         $i('iKies').textContent = handle ? 'Andere map kiezen…' : 'Map kiezen…';
         toon($i('iActiveer'), !!handle && !mag); toon($i('iLos'), !!handle);
@@ -158,13 +160,20 @@
         }).catch(function () { $i('iStatus').textContent = 'Map: ' + handle.name + ' — niet bereikbaar (is het station verbonden?).'; });
       }
       function meld(t) { $i('iMeld').textContent = t || ''; }
-      wiel.addEventListener('click', function () {
+      function plaatsPaneel(d) {   // paneel naast het tandwiel in de app
+        var f = document.querySelector('iframe'), fr = f ? f.getBoundingClientRect() : { left: 0, top: 0 };
+        paneel.style.left = paneel.style.right = paneel.style.top = paneel.style.bottom = '';
+        if (d.x < innerWidth / 2) { paneel.style.left = Math.min(fr.left + d.r + 8, innerWidth - 350) + 'px'; paneel.style.right = 'auto'; paneel.style.bottom = Math.max(8, innerHeight - (fr.top + d.b)) + 'px'; }
+        else { paneel.style.right = '10px'; paneel.style.left = 'auto'; paneel.style.top = (fr.top + d.b + 8) + 'px'; paneel.style.bottom = 'auto'; }
+      }
+      function wielKlik() {
         var open = !paneel.classList.contains('open');
         paneel.classList.toggle('open', open); wiel.classList.toggle('open', open); meld('');
         if (open) {
           if (handle) handle.queryPermission({ mode: 'read' }).then(function (r) { mag = r === 'granted'; ververs(); }).catch(ververs); else ververs();
         }
-      });
+      }
+      wiel.addEventListener('click', wielKlik);
       $i('iSluit').addEventListener('click', function () { paneel.classList.remove('open'); wiel.classList.remove('open'); });
       $i('iKies').addEventListener('click', function () {
         meld('');
@@ -267,6 +276,8 @@
         if (d.hwa === 'saver') { wantsAan = !!d.aan; if (d.aan) { appSec = Number(d.sec) || 15; laag.classList.toggle('vul', opg('hwa-weergave', 'rand') === 'vul'); start(); } else stop(); }
         else if (d.hwa === 'nacht') laag.classList.toggle('nacht', !!d.aan);
         else if (d.hwa === 'vraagKlok') { appBron = e.source; stuurKlok(); }
+        else if (d.hwa === 'vraagWiel') { appBron = e.source; eigen = true; wiel.style.display = 'none'; try { e.source.postMessage({ hwa: 'wiel', aan: true, let: !!handle && !mag }, '*'); } catch (x) {} }
+        else if (d.hwa === 'instellingen') { plaatsPaneel(d); wielKlik(); }
       });
     })();
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
