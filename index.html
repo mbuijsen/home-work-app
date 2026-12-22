@@ -99,7 +99,7 @@
       function frame() {
         if (weg) return;
         var t = (Date.now() % 1e8) / 1000, hor = H * .40, br = Math.min(300, W * .72);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#fbf8f1'; ctx.fillRect(0, 0, W, H);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#f6f5f2'; ctx.fillRect(0, 0, W, H);
         var lijn = new Path2D(); lijn.moveTo(-10, rijY(-10, 0, t, hor));
         for (var x = 0; x <= W + 10; x += 8) lijn.lineTo(x, rijY(x, 0, t, hor));
         var onder = new Path2D(lijn); onder.lineTo(W + 10, H); onder.lineTo(-10, H); onder.closePath();
