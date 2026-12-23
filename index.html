@@ -290,6 +290,11 @@
         else if (d.hwa === 'vraagKlok') { appBron = e.source; stuurKlok(); }
         else if (d.hwa === 'vraagWiel') { appBron = e.source; eigen = true; wiel.style.display = 'none'; try { e.source.postMessage({ hwa: 'wiel', aan: true, let: !!handle && !mag }, '*'); } catch (x) {} }
         else if (d.hwa === 'instellingen') { plaatsPaneel(d); wielKlik(); }
+        else if (d.hwa === 'herlaad') {   // nieuwe versie: app opnieuw laden
+          wantsAan = false; stop();
+          if (handle) { var fr = document.getElementById('app'); fr.src = fr.src; }   // met gekoppelde fotomap alleen de app zelf, anders vervalt de maptoestemming
+          else location.reload();
+        }
       });
     })();
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
