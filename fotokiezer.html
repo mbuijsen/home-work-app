@@ -28,6 +28,11 @@
   .venster p{margin:8px 0 12px}
   #code{width:100%;border:1px solid #e2ded5;border-radius:10px;padding:12px;font:inherit;margin-bottom:10px}
   progress{width:100%;height:10px;accent-color:#3d6fd6;margin-bottom:8px}
+  .draai{display:inline-block;width:20px;height:20px;flex:none;border-radius:50%;border:3px solid #dde3f0;border-top-color:#3d6fd6;animation:draai .9s linear infinite;will-change:transform}
+  @keyframes draai{to{transform:rotate(360deg)}}
+  #status{display:flex;align-items:center;gap:12px;position:sticky;top:8px;z-index:2}
+  .f:not(.er)::after{content:'';position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-13px;border-radius:50%;border:3px solid #d8d4cb;border-top-color:#8a8f99;animation:draai .9s linear infinite}
+  .meldrij{display:flex;align-items:center;gap:10px}
   [hidden]{display:none !important}
 </style>
 </head>
@@ -47,7 +52,7 @@
     <p class="klein" id="uitleg">De foto's gaan verkleind naar je eigen Google Drive. Een eerdere set van de Fotokiezer wordt vervangen.</p>
     <input id="code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Inlogcode van de app">
     <progress id="voort" max="100" value="0" hidden></progress>
-    <p class="klein" id="meld"></p>
+    <p class="klein meldrij"><i class="draai" id="meldraai" hidden></i><span id="meld"></span></p>
     <div class="kn"><button type="button" id="dicht">Terug</button><button class="blauw" id="stuur" type="submit">Versturen</button></div>
   </div></form>
 <script>
@@ -56,7 +61,16 @@
   var SERVER = 'https://script.google.com/macros/s/AKfycbwCWhS_-4BLOKbHmw8MvrzVvuwdVojvb_JmLibv_TCefMbfkV6_eInpqjt1P313oWxFJA/exec';
   var $ = function (id) { return document.getElementById(id); };
   var MND = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
-  function status(t) { $('status').hidden = !t; $('status').textContent = t || ''; }
+  // druk = draaiend icoon met seconden erbij, zodat je ziet dat er iets gebeurt
+  var tik = 0, sinds = 0;
+  function status(t, druk) {
+    clearInterval(tik); if (!druk) sinds = 0; else if (!sinds) sinds = Date.now();
+    $('status').hidden = !t; $('status').replaceChildren(); if (!t) return;
+    if (druk) { var d = document.createElement('i'); d.className = 'draai'; $('status').appendChild(d); }
+    var s = document.createElement('span'); $('status').appendChild(s);
+    var zet = function () { var n = Math.round((Date.now() - sinds) / 1000); s.textContent = t + (druk && n > 2 ? ' (' + n + ' s)' : '') + (druk && n > 20 ? ' Bij veel foto\'s duurt dit even, laat het scherm open.' : ''); };
+    zet(); if (druk) tik = setInterval(zet, 1000);
+  }
   function datumUit(naam) {   // 20230514_123456.jpg, IMG-20230514-WA0001.jpg, 2023-05-14 ...
     var m = /(19[89]\d|20\d\d)[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\d|3[01])/.exec(naam);
     return m ? m[1] + '-' + m[2] + '-' + m[3] : '';
@@ -79,13 +93,13 @@
     return uit.concat(schud(rest).slice(0, n - uit.length));
   }
   async function teken(vak, f) {
-    vak.replaceChildren();
+    vak.replaceChildren(); vak.classList.remove('er');
     try {
       var b = f.bestand || await f.h.getFile();
       var bmp = await createImageBitmap(b, { resizeWidth: 260, resizeQuality: 'medium', imageOrientation: 'from-image' });
       if (vak._f !== f) return bmp.close();
       var c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0); bmp.close();
-      vak.replaceChildren(c);
+      vak.replaceChildren(c); vak.classList.add('er');
       if (f.dag) { var s = document.createElement('span'); s.textContent = maandNaam(f.dag); vak.appendChild(s); }
       return true;
     } catch (e) { return false; }
@@ -123,29 +137,33 @@
     var jaren = alles.map(function (f) { return f.dag.slice(0, 4); }).filter(Boolean).sort();
     $('info').textContent = gekozen.length + ' van ' + alles.length.toLocaleString('nl-NL') + (jaren.length ? ' · ' + jaren[0] + '–' + jaren[jaren.length - 1] : '');
     $('balk').hidden = false; $('start').hidden = true;
-    status('Tik op een foto die je niet op de tablet wilt; je krijgt er een uit dezelfde maand voor terug.');
-    var i = 0, werker = async function () { while (i < vakken.length && mijn === ronde) { var v = vakken[i++]; await vul(v, v._f); } };
+    var i = 0, af = 0, laden = function () { status(af + ' van ' + vakken.length + ' foto\'s geladen…', true); }; laden();
+    var werker = async function () { while (i < vakken.length && mijn === ronde) { var v = vakken[i++]; await vul(v, v._f); if (mijn === ronde) { af++; laden(); } } };
     await Promise.all([werker(), werker(), werker()]);
+    if (mijn === ronde) status('Tik op een foto die je niet op de tablet wilt; je krijgt er een uit dezelfde maand voor terug.');
   }
   async function lees(map, diep) {
     for await (var h of map.values()) {
       if (h.kind === 'file') {
         if (/\.(jpe?g|png|webp|heic|heif)$/i.test(h.name) && h.name[0] !== '.') alles.push({ h: h, dag: datumUit(h.name) });
       } else if (diep < 3 && h.name[0] !== '.') await lees(h, diep + 1);
-      if (alles.length % 100 === 0) { status(alles.length.toLocaleString('nl-NL') + ' foto\'s gevonden…'); await new Promise(function (r) { setTimeout(r); }); }
+      if (alles.length % 100 === 0) { status(alles.length.toLocaleString('nl-NL') + ' foto\'s gevonden…', true); await new Promise(function (r) { setTimeout(r); }); }
     }
   }
   $('map').onclick = async function () {
     if (!window.showDirectoryPicker) return status('Deze browser kan geen map openen. Gebruik Chrome, of kies uit de galerij.');
-    var map; try { map = await window.showDirectoryPicker({ id: 'fotokiezer', mode: 'read', startIn: 'pictures' }); } catch (e) { if (e.name !== 'AbortError') status('Map openen lukt niet: ' + e.message); return; }
-    alles = []; status('Foto\'s zoeken…'); var t = Date.now();
-    try { await lees(map, 0); } catch (e) { return status('Lezen gestopt na ' + alles.length + ' foto\'s: ' + e.message); }
-    if (!alles.length) return status('Geen foto\'s gevonden in "' + map.name + '".');
+    status('Wachten op de map…', true);
+    var map; try { map = await window.showDirectoryPicker({ id: 'fotokiezer', mode: 'read', startIn: 'pictures' }); } catch (e) { status(''); if (e.name !== 'AbortError') status('Map openen lukt niet: ' + e.message); return; }
+    alles = []; $('start').hidden = true; status('Map "' + map.name + '" wordt gelezen…', true); await new Promise(function (r) { setTimeout(r, 60); }); var t = Date.now();
+    try { await lees(map, 0); } catch (e) { $('start').hidden = false; return status('Lezen gestopt na ' + alles.length + ' foto\'s: ' + e.message); }
+    if (!alles.length) { $('start').hidden = false; return status('Geen foto\'s gevonden in "' + map.name + '".'); }
     console.log('gelezen in', Date.now() - t, 'ms'); toon();
   };
+  $('los').onclick = function () { this.value = ''; status('Foto\'s ophalen uit de galerij…', true); };
+  $('los').addEventListener('cancel', function () { status(''); });
   $('los').onchange = function () {
     alles = Array.prototype.map.call(this.files, function (b) { return { bestand: b, dag: datumUit(b.name) || (b.lastModified ? new Date(b.lastModified).toISOString().slice(0, 10) : '') }; });
-    if (alles.length) toon();
+    if (alles.length) toon(); else status('');
   };
   $('schud').onclick = function () { if (gewisseld && !confirm('Je hebt foto\'s gewisseld. Toch 100 nieuwe kiezen?')) return; window.scrollTo(0, 0); toon(); };
 
@@ -170,7 +188,7 @@
   $('laag').onsubmit = async function (e) {
     e.preventDefault(); if (bezig) return;
     var code = $('code').value.trim(); if (!/^\d{6}$/.test(code)) { $('meld').textContent = 'Vul de 6 cijfers van je inlogcode in.'; return; }
-    bezig = true; $('stuur').disabled = $('dicht').disabled = true; $('meld').textContent = 'Verbinden…';
+    bezig = true; $('meldraai').hidden = false; $('stuur').disabled = $('dicht').disabled = true; $('meld').textContent = 'Verbinden…';
     var slot = null; try { slot = await navigator.wakeLock.request('screen'); } catch (x) {}
     try {
       await post({ code: code, actie: 'start' });
@@ -195,7 +213,7 @@
       $('meld').textContent = fout(x) + (klaarMet.size ? ' ' + klaarMet.size + ' van ' + gekozen.length + ' zijn al verstuurd; tik op Verder om de rest te doen.' : '');
       if (klaarMet.size) $('stuur').textContent = 'Verder'; else $('code').hidden = false;
     }
-    if (slot) slot.release(); bezig = false; $('stuur').disabled = $('dicht').disabled = false;
+    if (slot) slot.release(); bezig = false; $('meldraai').hidden = true; $('stuur').disabled = $('dicht').disabled = false;
   };
 })();
 </script>
