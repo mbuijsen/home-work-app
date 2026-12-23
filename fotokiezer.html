@@ -41,8 +41,8 @@
 <body>
   <h1>Fotokiezer</h1>
   <p>Kiest 100 willekeurige foto's, gespreid over de jaren. Er gaat niets weg tot je op <b>Zet op de tablet</b> tikt.</p>
+  <label class="vink"><input type="checkbox" id="ligvk" checked> Voorkeur voor liggende foto's</label>
   <div class="kaart" id="start">
-    <label class="vink"><input type="checkbox" id="ligvk" checked> Voorkeur voor liggende foto's</label>
     <button class="hoofd" id="map" type="button">Kies de cameramap</button>
     <p class="klein" style="margin:10px 0 0">Kies DCIM → Camera en tik op "Deze map gebruiken". Bij veel foto's kan dit even duren.</p>
     <label class="alsknop">Lukt dat niet? Kies uit de galerij<input type="file" id="los" accept="image/*" multiple></label>
@@ -207,7 +207,11 @@
     if (alles.length) toon(); else status('');
   };
   try { $('ligvk').checked = localStorage.getItem('fk-liggend') !== '0'; } catch (e) {}
-  $('ligvk').onchange = function () { try { localStorage.setItem('fk-liggend', this.checked ? '1' : '0'); } catch (e) {} };
+  $('ligvk').onchange = function () { try { localStorage.setItem('fk-liggend', this.checked ? '1' : '0'); } catch (e) {}
+    if (!gekozen.length) return;   // foto's al in beeld: meteen opnieuw kiezen
+    if (gewisseld && !confirm('Je hebt foto\'s gewisseld. Toch 100 nieuwe kiezen?')) { this.checked = !this.checked; try { localStorage.setItem('fk-liggend', this.checked ? '1' : '0'); } catch (e) {} return; }
+    toon();
+  };
   $('schud').onclick = function () { if (gewisseld && !confirm('Je hebt foto\'s gewisseld. Toch 100 nieuwe kiezen?')) return; window.scrollTo(0, 0); toon(); };
 
   // ---------- Versturen ----------
