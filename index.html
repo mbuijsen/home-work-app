@@ -19,6 +19,10 @@
     :root{--balk:0px}
     iframe{position:fixed;left:0;right:0;top:calc(-1 * var(--balk));width:100%;height:calc(100% + var(--balk));border:0;
       padding-top:env(safe-area-inset-top);box-sizing:border-box;background:#f6f5f2}
+    /* screensaver/nacht: alles eromheen zwart, ook de strook met de Google-melding */
+    html.donker,html.donker body,html.donker iframe{background:#000}
+    #bovenrand{position:fixed;left:0;right:0;top:0;height:0;background:#000;z-index:900;pointer-events:none;display:none}
+    html.donker #bovenrand{display:block}
     /* Zakelijke foto's uit een lokale map (alleen laptop, Chrome/Edge). Alleen beeld: klikken gaat door naar de app. */
     #fotoLaag{position:fixed;inset:0;z-index:1000;background:#111;pointer-events:none;display:none;font-family:'Nunito','Segoe UI',sans-serif}
     #fotoLaag.aan{display:block}
@@ -75,19 +79,20 @@
   <iframe id="app" allow="fullscreen" title="Home and Work assistant"
     src="https://script.google.com/macros/s/AKfycbwCWhS_-4BLOKbHmw8MvrzVvuwdVojvb_JmLibv_TCefMbfkV6_eInpqjt1P313oWxFJA/exec"></iframe>
   <canvas id="voorStart" style="position:fixed;inset:0;width:100%;height:100%;z-index:800;transition:opacity .35s"></canvas>
+  <div id="bovenrand"></div>
   <div id="fotoLaag"><div class="f" id="fA"><div class="ach"></div><div class="vg"></div></div><div class="f" id="fB"><div class="ach"></div><div class="vg"></div></div><div class="info"><div id="kAnaloog"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="93" fill="none" stroke="#fff" stroke-width="1.4" opacity=".9"/><circle cx="100.0" cy="17.0" r="1.7" fill="#fff"/><circle cx="141.5" cy="28.1" r="1.7" fill="#fff"/><circle cx="171.9" cy="58.5" r="1.7" fill="#fff"/><circle cx="183.0" cy="100.0" r="1.7" fill="#fff"/><circle cx="171.9" cy="141.5" r="1.7" fill="#fff"/><circle cx="141.5" cy="171.9" r="1.7" fill="#fff"/><circle cx="100.0" cy="183.0" r="1.7" fill="#fff"/><circle cx="58.5" cy="171.9" r="1.7" fill="#fff"/><circle cx="28.1" cy="141.5" r="1.7" fill="#fff"/><circle cx="17.0" cy="100.0" r="1.7" fill="#fff"/><circle cx="28.1" cy="58.5" r="1.7" fill="#fff"/><circle cx="58.5" cy="28.1" r="1.7" fill="#fff"/><line id="wU" x1="100" y1="100" x2="100" y2="51" stroke="#fff" stroke-width="3" stroke-linecap="round"/><line id="wM" x1="100" y1="100" x2="100" y2="26" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="100" cy="100" r="2.6" fill="#fff"/></svg><svg id="kSec" viewBox="0 0 200 200"><line x1="100" y1="112" x2="100" y2="20" stroke="#ee7d55" stroke-width="1" stroke-linecap="round"/><circle cx="100" cy="100" r="2.6" fill="#fff"/></svg></div><div id="kTijd"></div><div id="kDatum"></div></div></div>
   <button id="tandwiel" type="button" title="Instellingen" aria-label="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <div id="instPaneel">
     <div class="ikop"><b>Instellingen</b><button id="iSluit" type="button" aria-label="Sluiten">✕</button></div>
     <button id="iFotos" type="button" class="ibreed">Foto's op de tablet…</button>
-    <div class="ititel">Screensaver-foto's (map op deze computer)</div>
+    <div class="ititel" id="iMapTitel">Screensaver-foto's (map op deze computer)</div>
     <div id="iStatus"></div>
     <div class="irij"><button id="iKies" type="button"></button><button id="iActiveer" type="button" style="display:none">Toestemming geven</button><button id="iLos" type="button" style="display:none">Loskoppelen</button></div>
     <div class="imeld" id="iMeld"></div>
     <div class="iveld"><label for="iKlok">Klok</label><select id="iKlok"><option value="digitaal">Digitaal (cijfers)</option><option value="analoog">Analoog (wijzers)</option></select></div>
     <div class="iveld"><label for="iWeergave">Weergave</label><select id="iWeergave"><option value="rand">Hele foto, rand vervaagd</option><option value="vul">Scherm vullen (bijsnijden)</option></select></div>
     <div class="iveld"><label for="iSec">Foto wisselt elke</label><select id="iSec"><option value="10">10 seconden</option><option value="15">15 seconden</option><option value="30">30 seconden</option><option value="60">1 minuut</option><option value="300">5 minuten</option><option value="900">15 minuten</option></select></div>
-    <div class="iklein">Zonder gekoppelde map (of als die niet bereikbaar is) toont de screensaver de foto's uit Google Drive.</div>
+    <div class="iklein" id="iUitleg">Zonder gekoppelde map (of als die niet bereikbaar is) toont de screensaver de foto's uit Google Drive.</div>
   </div>
   <script>
     // Banner wegschuiven: zet ?balk=48 achter de link van deze pagina (wordt op dit apparaat onthouden). ?balk=0 zet het terug.
@@ -144,7 +149,8 @@
     // ---------- Zakelijke foto's uit een lokale map (bijv. G:\Projectleiding\MB\#Achtergronden) ----------
     // Eenmalig de map kiezen met de knop rechtsonder; Chrome onthoudt de keuze. Is de map er niet (thuis), dan blijft de gewone screensaver.
     (function () {
-      if (!window.showDirectoryPicker) return;
+      var kanMap = !!window.showDirectoryPicker;   // zonder mapkeuze (bijv. kioskbrowser) blijven tandwiel, klok en foto's gewoon werken
+      if (!kanMap) ['iStatus', 'iKies', 'iMapTitel', 'iUitleg'].forEach(function (id) { document.getElementById(id).style.display = 'none'; });
       var laag = document.getElementById('fotoLaag'), wiel = document.getElementById('tandwiel'), paneel = document.getElementById('instPaneel');
       var handle = null, mag = false, lijst = [], pos = 0, laagNr = 0, urls = [null, null], tFoto = 0, tKlok = 0, fouten = 0, wantsAan = false, appSec = 15;
       function opg(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
@@ -210,7 +216,7 @@
       $i('iSec').value = String(sec());
       if (!$i('iSec').value) $i('iSec').value = '15';
       var appBron = null;
-      function stuurKlok() { try { if (appBron) appBron.postMessage({ hwa: 'klok', stijl: opg('hwa-klok', 'digitaal') }, '*'); } catch (e) {} }
+      function stuurKlok() { try { if (appBron) appBron.postMessage({ hwa: 'klok', stijl: opg('hwa-klok', 'digitaal'), vul: opg('hwa-weergave', 'rand') === 'vul', sec: Number(opg('hwa-sec', '')) || 0 }, '*'); } catch (e) {} }
       $i('iKlok').value = opg('hwa-klok', 'digitaal');
       laag.classList.toggle('analoog', $i('iKlok').value === 'analoog');
       $i('iKlok').addEventListener('change', function () {
@@ -219,10 +225,11 @@
       });
       $i('iWeergave').addEventListener('change', function () {
         try { localStorage.setItem('hwa-weergave', this.value); } catch (e) {}
-        laag.classList.toggle('vul', this.value === 'vul');
+        laag.classList.toggle('vul', this.value === 'vul'); stuurKlok();
       });
       $i('iSec').addEventListener('change', function () {
         try { localStorage.setItem('hwa-sec', this.value); } catch (e) {}
+        stuurKlok();
         if (laag.classList.contains('aan')) { clearInterval(tFoto); tFoto = setInterval(volgende, Math.max(5, sec()) * 1000); }
       });
       haal().then(function (h) {
@@ -285,7 +292,7 @@
         }).catch(function () { /* G: niet beschikbaar: gewone screensaver blijft */ });
       }
       // ---------- Foto's op de tablet (eigen scherm over de app heen) ----------
-      var wachtFotos = false, straksHerladen = false;
+      var wachtFotos = false, straksHerladen = false, donker = {};
       function vraagFotos() {   // de app geeft de inlogcode pas als hij klaar is met laden: dus even herhalen
         wachtFotos = true; var n = 0, t = setInterval(function () { if (!wachtFotos || ++n > 30) { wachtFotos = false; clearInterval(t); return; } try { if (appBron) appBron.postMessage({ hwa: 'vraagCode' }, '*'); } catch (x) {} }, 700);
       }
@@ -305,6 +312,13 @@
         var d = e.data;
         if (!d || typeof d !== 'object') return;
         if (d.hwa && e.source) appBron = e.source;
+        if (d.hwa === 'saver' || d.hwa === 'nacht') {
+          donker[d.hwa] = !!d.aan; document.documentElement.classList.toggle('donker', !!(donker.saver || donker.nacht));
+          if (d.aan && d.h) {   // hoogteverschil met de app = strook die Google erboven zet
+            var fr0 = document.getElementById('app'), pad = parseFloat(getComputedStyle(fr0).paddingTop) || 0, hoog = Math.round(fr0.getBoundingClientRect().top + fr0.clientHeight - d.h);
+            document.getElementById('bovenrand').style.height = Math.max(pad, hoog > 0 && hoog < 160 ? hoog : 0) + 'px';
+          }
+        }
         if (d.hwa === 'saver') { wantsAan = !!d.aan; if (d.aan) { appSec = Number(d.sec) || 15; laag.classList.toggle('vul', opg('hwa-weergave', 'rand') === 'vul'); start(); } else stop(); }
         else if (d.hwa === 'nacht') laag.classList.toggle('nacht', !!d.aan);
         else if (d.hwa === 'vraagKlok') { appBron = e.source; stuurKlok(); }
