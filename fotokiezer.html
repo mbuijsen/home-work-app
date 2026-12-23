@@ -21,12 +21,19 @@
   .f canvas{width:100%;height:100%;object-fit:cover;display:block}
   .f span{position:absolute;left:0;right:0;bottom:0;padding:10px 6px 4px;font-size:11px;font-weight:600;color:#fff;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.55))}
   .balk{position:fixed;left:0;right:0;bottom:0;background:#f6f5f2;border-top:1px solid #e2ded5;padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;justify-content:space-between}
+  .kn{display:flex;gap:8px;justify-content:flex-end;flex:none}
+  .blauw{background:#dde3f0}
+  #laag{position:fixed;inset:0;background:rgba(20,25,40,.4);display:grid;place-items:center;padding:16px}
+  .venster{width:100%;max-width:380px;margin:0}
+  .venster p{margin:8px 0 12px}
+  #code{width:100%;border:1px solid #e2ded5;border-radius:10px;padding:12px;font:inherit;margin-bottom:10px}
+  progress{width:100%;height:10px;accent-color:#3d6fd6;margin-bottom:8px}
   [hidden]{display:none !important}
 </style>
 </head>
 <body>
   <h1>Fotokiezer</h1>
-  <p>Kiest 100 willekeurige foto's, gespreid over de jaren. Je foto's blijven op dit toestel.</p>
+  <p>Kiest 100 willekeurige foto's, gespreid over de jaren. Er gaat niets weg tot je op <b>Zet op de tablet</b> tikt.</p>
   <div class="kaart" id="start">
     <button class="hoofd" id="map" type="button">Kies de cameramap</button>
     <p class="klein" style="margin:10px 0 0">Kies DCIM → Camera en tik op "Deze map gebruiken". Bij veel foto's kan dit even duren.</p>
@@ -34,10 +41,19 @@
   </div>
   <div class="kaart" id="status" hidden></div>
   <div id="raster"></div>
-  <div class="balk" id="balk" hidden><span class="klein" id="info"></span><button id="schud" type="button">Opnieuw schudden</button></div>
+  <div class="balk" id="balk" hidden><span class="klein" id="info"></span><span class="kn"><button id="schud" type="button">Schudden</button><button id="zet" class="blauw" type="button">Zet op de tablet</button></span></div>
+  <form id="laag" hidden><div class="kaart venster">
+    <b>Op de tablet zetten</b>
+    <p class="klein" id="uitleg">De foto's gaan verkleind naar je eigen Google Drive. Een eerdere set van de Fotokiezer wordt vervangen.</p>
+    <input id="code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Inlogcode van de app">
+    <progress id="voort" max="100" value="0" hidden></progress>
+    <p class="klein" id="meld"></p>
+    <div class="kn"><button type="button" id="dicht">Terug</button><button class="blauw" id="stuur" type="submit">Versturen</button></div>
+  </div></form>
 <script>
 (function () {
-  var AANTAL = 100, alles = [], gekozen = [], ronde = 0;
+  var AANTAL = 100, alles = [], gekozen = [], ronde = 0, weg = new Set(), gewisseld = false;
+  var SERVER = 'https://script.google.com/macros/s/AKfycbwCWhS_-4BLOKbHmw8MvrzVvuwdVojvb_JmLibv_TCefMbfkV6_eInpqjt1P313oWxFJA/exec';
   var $ = function (id) { return document.getElementById(id); };
   var MND = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
   function status(t) { $('status').hidden = !t; $('status').textContent = t || ''; }
@@ -70,30 +86,44 @@
       if (vak._f !== f) return bmp.close();
       var c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0); bmp.close();
       vak.replaceChildren(c);
-      if (f.dag) { var s = document.createElement('span'); s.textContent = MND[Number(f.dag.slice(5, 7)) - 1] + ' ' + f.dag.slice(0, 4); vak.appendChild(s); }
+      if (f.dag) { var s = document.createElement('span'); s.textContent = maandNaam(f.dag); vak.appendChild(s); }
       return true;
     } catch (e) { return false; }
   }
   async function vul(vak, f) {   // onleesbare foto: automatisch een andere
     for (var p = 0; p < 5 && f; p++) { vak._f = f; if (await teken(vak, f) !== false) return; f = ander(vak); }
   }
+  // Vervanger uit dezelfde maand; is die op, dan de foto die er qua datum het dichtst bij ligt
   function ander(vak) {
-    var over = alles.filter(function (x) { return gekozen.indexOf(x) < 0; }), n = kies(over, 1)[0], i = gekozen.indexOf(vak._f);
-    if (!n) return null;
+    var oud = vak._f, i = gekozen.indexOf(oud), bezet = new Set(gekozen), dagen = {}; weg.add(oud);
+    gekozen.forEach(function (f) { if (f !== oud && f.dag) dagen[f.dag] = 1; });
+    var over = alles.filter(function (x) { return !bezet.has(x) && !weg.has(x); }), n = null;
+    if (oud.dag) {
+      var mnd = schud(over.filter(function (x) { return x.dag.slice(0, 7) === oud.dag.slice(0, 7); }));
+      n = mnd.filter(function (x) { return !dagen[x.dag]; })[0] || mnd[0];
+      if (!n) {
+        var t = Date.parse(oud.dag), best = Infinity;
+        over.forEach(function (x) { if (!x.dag) return; var v = Math.abs(Date.parse(x.dag) - t); if (v < best) { best = v; n = x; } });
+        if (n) status('Geen andere foto meer uit ' + maandNaam(oud.dag) + '; dit is de dichtstbijzijnde.');
+      }
+    }
+    n = n || schud(over)[0];
+    if (!n) { status('Er zijn geen andere foto\'s meer.'); return null; }
     if (i >= 0) gekozen[i] = n; return n;
   }
+  function maandNaam(d) { return MND[Number(d.slice(5, 7)) - 1] + ' ' + d.slice(0, 4); }
   async function toon() {
-    var mijn = ++ronde;
+    var mijn = ++ronde; gewisseld = false; weg = new Set();
     gekozen = kies(alles, AANTAL).sort(function (a, b) { return a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0; });
     var vakken = gekozen.map(function (f) {
-      var v = document.createElement('button'); v.type = 'button'; v.className = 'f'; v._f = f; v.title = 'Tik voor een andere foto';
-      v.onclick = function () { var n = ander(v); if (n) vul(v, n); }; return v;
+      var v = document.createElement('button'); v.type = 'button'; v.className = 'f'; v._f = f; v.title = 'Tik voor een andere foto uit dezelfde maand';
+      v.onclick = function () { var n = ander(v); if (n) { gewisseld = true; vul(v, n); } }; return v;
     });
     $('raster').replaceChildren.apply($('raster'), vakken);
     var jaren = alles.map(function (f) { return f.dag.slice(0, 4); }).filter(Boolean).sort();
     $('info').textContent = gekozen.length + ' van ' + alles.length.toLocaleString('nl-NL') + (jaren.length ? ' · ' + jaren[0] + '–' + jaren[jaren.length - 1] : '');
     $('balk').hidden = false; $('start').hidden = true;
-    status('Tik op een foto die je niet op de tablet wilt; je krijgt er een andere voor terug.');
+    status('Tik op een foto die je niet op de tablet wilt; je krijgt er een uit dezelfde maand voor terug.');
     var i = 0, werker = async function () { while (i < vakken.length && mijn === ronde) { var v = vakken[i++]; await vul(v, v._f); } };
     await Promise.all([werker(), werker(), werker()]);
   }
@@ -117,7 +147,56 @@
     alles = Array.prototype.map.call(this.files, function (b) { return { bestand: b, dag: datumUit(b.name) || (b.lastModified ? new Date(b.lastModified).toISOString().slice(0, 10) : '') }; });
     if (alles.length) toon();
   };
-  $('schud').onclick = function () { window.scrollTo(0, 0); toon(); };
+  $('schud').onclick = function () { if (gewisseld && !confirm('Je hebt foto\'s gewisseld. Toch 100 nieuwe kiezen?')) return; window.scrollTo(0, 0); toon(); };
+
+  // ---------- Versturen ----------
+  var bezig = false, set = '', klaarMet = new Set();
+  var FOUT = { FOUTE_CODE: 'De code klopt niet.', GEBLOKKEERD: 'Te vaak een foute code. Probeer het over een kwartier opnieuw.', OPSLAG_VOL: 'Je Google-opslag is vol.',
+    GEEN_SCHRIJFRECHT: 'De app mag nog niet in je Drive schrijven. Geef dit door in de chat, dan regelen we dat.', MAP_ALLEEN_LEZEN: 'In de ingestelde fotomap mag de app niet schrijven. Geef dit door in de chat.' };
+  function fout(e) { return FOUT[e.message] || 'Versturen lukt niet (' + e.message + ').'; }
+  async function post(o) {
+    var r = await fetch(SERVER, { method: 'POST', body: JSON.stringify(o) }), t = await r.text(), d;
+    try { d = JSON.parse(t); } catch (x) { throw new Error('GEEN_ANTWOORD'); }
+    if (d.fout) throw new Error(d.fout); return d;
+  }
+  async function verklein(f) {
+    var b = f.bestand || await f.h.getFile(), bmp = await createImageBitmap(b, { imageOrientation: 'from-image' }), k = Math.min(1, 1920 / Math.max(bmp.width, bmp.height));
+    var c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, c.width, c.height); bmp.close();
+    var u = c.toDataURL('image/jpeg', .82); c.width = c.height = 0; return u.slice(u.indexOf(',') + 1);
+  }
+  $('zet').onclick = function () { set = ''; klaarMet = new Set(); $('meld').textContent = ''; $('voort').hidden = true; $('code').hidden = false; $('stuur').hidden = false; $('stuur').textContent = 'Versturen'; $('dicht').textContent = 'Terug'; $('laag').hidden = false; $('code').focus(); };
+  $('dicht').onclick = function () { if (!bezig) $('laag').hidden = true; };
+  $('laag').onsubmit = async function (e) {
+    e.preventDefault(); if (bezig) return;
+    var code = $('code').value.trim(); if (!/^\d{6}$/.test(code)) { $('meld').textContent = 'Vul de 6 cijfers van je inlogcode in.'; return; }
+    bezig = true; $('stuur').disabled = $('dicht').disabled = true; $('meld').textContent = 'Verbinden…';
+    var slot = null; try { slot = await navigator.wakeLock.request('screen'); } catch (x) {}
+    try {
+      await post({ code: code, actie: 'start' });
+      if (!set) set = 's' + Date.now();
+      var lijst = gekozen.filter(function (f) { return !klaarMet.has(f); }), i = 0, laatste = null;
+      $('voort').hidden = false; $('code').hidden = true; $('voort').max = gekozen.length;
+      var stand = function () { $('voort').value = klaarMet.size; $('meld').textContent = klaarMet.size + ' van ' + gekozen.length + ' verstuurd. Laat dit scherm open.'; }; stand();
+      var werker = async function () {
+        while (i < lijst.length) {
+          var f = lijst[i++];
+          for (var p = 0; p < 3; p++) {
+            try { await post({ code: code, actie: 'foto', set: set, naam: (f.dag || 'foto') + '_' + gekozen.indexOf(f), data: await verklein(f) }); klaarMet.add(f); stand(); break; }
+            catch (x) { laatste = x; if (/OPSLAG_VOL|SCHRIJFRECHT|CODE|GEBLOK/.test(x.message)) { i = lijst.length; break; } await new Promise(function (r) { setTimeout(r, 1500 * (p + 1)); }); }
+          }
+        }
+      };
+      await Promise.all([werker(), werker(), werker()]);
+      if (klaarMet.size < gekozen.length) throw laatste || new Error('ONVOLLEDIG');
+      await post({ code: code, actie: 'klaar', set: set });
+      $('meld').textContent = 'Klaar! De tablet pakt de nieuwe foto\'s binnen een uur op, of meteen als je de app daar opnieuw opent.'; $('stuur').hidden = true; $('dicht').textContent = 'Sluiten';
+    } catch (x) {
+      $('meld').textContent = fout(x) + (klaarMet.size ? ' ' + klaarMet.size + ' van ' + gekozen.length + ' zijn al verstuurd; tik op Verder om de rest te doen.' : '');
+      if (klaarMet.size) $('stuur').textContent = 'Verder'; else $('code').hidden = false;
+    }
+    if (slot) slot.release(); bezig = false; $('stuur').disabled = $('dicht').disabled = false;
+  };
 })();
 </script>
 </body>
