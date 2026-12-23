@@ -66,6 +66,8 @@
     #instPaneel .iveld{padding:4px 0}
     #instPaneel .iklein{color:#7b808c}
     #instPaneel .imeld{color:#c0392b}
+    #instPaneel .ibreed{display:block;width:100%;margin:12px 0 4px;padding:11px 12px;font-size:14px;background:#dde3f0}
+    #fotoScherm{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f6f5f2;z-index:2000}
   </style>
 </head>
 <body>
@@ -77,6 +79,7 @@
   <button id="tandwiel" type="button" title="Instellingen" aria-label="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <div id="instPaneel">
     <div class="ikop"><b>Instellingen</b><button id="iSluit" type="button" aria-label="Sluiten">✕</button></div>
+    <button id="iFotos" type="button" class="ibreed">Foto's op de tablet…</button>
     <div class="ititel">Screensaver-foto's (map op deze computer)</div>
     <div id="iStatus"></div>
     <div class="irij"><button id="iKies" type="button"></button><button id="iActiveer" type="button" style="display:none">Toestemming geven</button><button id="iLos" type="button" style="display:none">Loskoppelen</button></div>
@@ -281,6 +284,23 @@
           volgende(); clearInterval(tFoto); tFoto = setInterval(volgende, Math.max(5, sec()) * 1000);
         }).catch(function () { /* G: niet beschikbaar: gewone screensaver blijft */ });
       }
+      // ---------- Foto's op de tablet (eigen scherm over de app heen) ----------
+      var wachtFotos = false, straksHerladen = false;
+      function vraagFotos() {   // de app geeft de inlogcode pas als hij klaar is met laden: dus even herhalen
+        wachtFotos = true; var n = 0, t = setInterval(function () { if (!wachtFotos || ++n > 30) { wachtFotos = false; clearInterval(t); return; } try { if (appBron) appBron.postMessage({ hwa: 'vraagCode' }, '*'); } catch (x) {} }, 700);
+      }
+      function toonFotos(d) {
+        if (document.getElementById('fotoScherm')) return;
+        window.hwaFotos = { code: d.code, wie: d.wie, sluit: function () { history.back(); }, anders: function () { try { appBron.postMessage({ hwa: 'fotosAnders' }, '*'); } catch (x) {} } };
+        var f = document.createElement('iframe'); f.id = 'fotoScherm'; f.title = "Foto's op de tablet"; f.src = 'fotokiezer.html'; document.body.appendChild(f);
+        history.pushState({ fotos: 1 }, '');   // terugknop van de telefoon sluit alleen dit scherm
+      }
+      window.addEventListener('popstate', function () {
+        var f = document.getElementById('fotoScherm'); if (!f) return;
+        f.remove(); window.hwaFotos = null; if (straksHerladen) location.reload();
+      });
+      $i('iFotos').addEventListener('click', function () { paneel.classList.remove('open'); wiel.classList.remove('open'); vraagFotos(); });
+      if (location.hash === '#fotos') { history.replaceState(null, '', location.pathname); vraagFotos(); }
       window.addEventListener('message', function (e) {
         var d = e.data;
         if (!d || typeof d !== 'object') return;
@@ -290,6 +310,8 @@
         else if (d.hwa === 'vraagKlok') { appBron = e.source; stuurKlok(); }
         else if (d.hwa === 'vraagWiel') { appBron = e.source; eigen = true; wiel.style.display = 'none'; try { e.source.postMessage({ hwa: 'wiel', aan: true, let: !!handle && !mag }, '*'); } catch (x) {} }
         else if (d.hwa === 'instellingen') { plaatsPaneel(d); wielKlik(); }
+        else if (d.hwa === 'code' && wachtFotos) { wachtFotos = false; toonFotos(d); }
+        else if (d.hwa === 'herlaad' && document.getElementById('fotoScherm')) straksHerladen = true;   // eerst het fotoscherm afmaken
         else if (d.hwa === 'herlaad') {   // nieuwe versie: app opnieuw laden
           wantsAan = false; stop();
           if (handle) { var fr = document.getElementById('app'); fr.src = fr.src; }   // met gekoppelde fotomap alleen de app zelf, anders vervalt de maptoestemming
