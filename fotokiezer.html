@@ -11,7 +11,7 @@
   h1{font-size:26px;margin:0 0 6px}
   p{margin:0 0 14px;color:#4a4f5a}
   .kaart{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(20,25,40,.07);margin-bottom:14px}
-  button,.alsknop{border:0;border-radius:12px;background:#f1eee8;color:#1f2330;font:600 15px inherit;font-family:inherit;padding:12px 16px;cursor:pointer;display:inline-block}
+  button,.alsknop{border:0;border-radius:12px;background:#f1eee8;color:#1f2330;font-family:inherit;font-size:15px;font-weight:600;padding:12px 16px;cursor:pointer;display:inline-block}
   .hoofd{background:#dde3f0;width:100%;padding:14px}
   .klein{font-size:14px;color:#6b707b}
   label.alsknop{width:100%;text-align:center;margin-top:8px}
@@ -33,6 +33,8 @@
   #status{display:flex;align-items:center;gap:12px;position:sticky;top:8px;z-index:2}
   .f:not(.er)::after{content:'';position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-13px;border-radius:50%;border:3px solid #d8d4cb;border-top-color:#8a8f99;animation:draai .9s linear infinite}
   .meldrij{display:flex;align-items:center;gap:10px}
+  .vink{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:600}
+  .vink input{width:20px;height:20px;accent-color:#3d6fd6}
   [hidden]{display:none !important}
 </style>
 </head>
@@ -40,6 +42,7 @@
   <h1>Fotokiezer</h1>
   <p>Kiest 100 willekeurige foto's, gespreid over de jaren. Er gaat niets weg tot je op <b>Zet op de tablet</b> tikt.</p>
   <div class="kaart" id="start">
+    <label class="vink"><input type="checkbox" id="ligvk" checked> Voorkeur voor liggende foto's</label>
     <button class="hoofd" id="map" type="button">Kies de cameramap</button>
     <p class="klein" style="margin:10px 0 0">Kies DCIM → Camera en tik op "Deze map gebruiken". Bij veel foto's kan dit even duren.</p>
     <label class="alsknop">Lukt dat niet? Kies uit de galerij<input type="file" id="los" accept="image/*" multiple></label>
@@ -104,8 +107,43 @@
       return true;
     } catch (e) { return false; }
   }
+  // Liggend of staand? Alleen het begin van het bestand lezen (gaat veel sneller dan de hele foto), met de draairichting van de camera erbij
+  async function isStaand(f) {
+    if (f.staand !== undefined) return f.staand;
+    var st = false;
+    try {
+      var b = f.bestand || await f.h.getFile(), d = new DataView(await b.slice(0, 262144).arrayBuffer()), w = 0, h = 0, draai = 1;
+      if (d.getUint16(0) === 0xFFD8) {
+        for (var p = 2; p + 10 < d.byteLength && !w;) {
+          var m = d.getUint16(p), len = d.getUint16(p + 2); if ((m & 0xFF00) !== 0xFF00) break;
+          if (m === 0xFFE1 && d.getUint32(p + 4) === 0x45786966) {   // Exif: draairichting
+            var t = p + 10, le = d.getUint16(t) === 0x4949, ifd = t + d.getUint32(t + 4, le), n = d.getUint16(ifd, le);
+            for (var i = 0; i < n; i++) if (d.getUint16(ifd + 2 + i * 12, le) === 0x0112) draai = d.getUint16(ifd + 10 + i * 12, le);
+          }
+          if (m >= 0xFFC0 && m <= 0xFFCF && m !== 0xFFC4 && m !== 0xFFC8 && m !== 0xFFCC) { h = d.getUint16(p + 5); w = d.getUint16(p + 7); }
+          p += 2 + len;
+        }
+      }
+      if (!w) { var q = await createImageBitmap(b, { imageOrientation: 'from-image' }); w = q.width; h = q.height; q.close(); draai = 1; }
+      st = draai >= 5 ? w > h : h > w;
+    } catch (e) {}
+    return (f.staand = st);
+  }
+  // Staande foto: zoek een liggende uit dezelfde maand (hooguit 15 pogingen); is die er niet, dan blijft de staande
+  async function liefstLiggend(f) {
+    if (!$('ligvk').checked || !f.dag || !await isStaand(f)) return f;
+    var i = gekozen.indexOf(f), nu = f, geprobeerd = new Set([f]); if (i < 0) return f;
+    for (var p = 0; p < 15; p++) {
+      var bezet = new Set(gekozen), dagen = {}; gekozen.forEach(function (x) { if (x !== nu && x.dag) dagen[x.dag] = 1; });
+      var over = schud(alles.filter(function (x) { return x.dag.slice(0, 7) === f.dag.slice(0, 7) && !bezet.has(x) && !weg.has(x) && !geprobeerd.has(x) && !x.staand; }));
+      var n = over.filter(function (x) { return !dagen[x.dag]; })[0] || over[0]; if (!n) break;
+      geprobeerd.add(n); gekozen[i] = nu = n;   // meteen vasthouden, zodat een ander vakje hem niet ook pakt
+      if (!await isStaand(n)) return n;
+    }
+    gekozen[i] = f; return f;
+  }
   async function vul(vak, f) {   // onleesbare foto: automatisch een andere
-    for (var p = 0; p < 5 && f; p++) { vak._f = f; if (await teken(vak, f) !== false) return; f = ander(vak); }
+    for (var p = 0; p < 5 && f; p++) { var r = ronde; vak._f = f; vak.replaceChildren(); vak.classList.remove('er'); f = await liefstLiggend(f); if (r !== ronde) return; vak._f = f; if (await teken(vak, f) !== false) return; f = ander(vak); }
   }
   // Vervanger uit dezelfde maand; is die op, dan de foto die er qua datum het dichtst bij ligt
   function ander(vak) {
@@ -140,7 +178,10 @@
     var i = 0, af = 0, laden = function () { status(af + ' van ' + vakken.length + ' foto\'s geladen…', true); }; laden();
     var werker = async function () { while (i < vakken.length && mijn === ronde) { var v = vakken[i++]; await vul(v, v._f); if (mijn === ronde) { af++; laden(); } } };
     await Promise.all([werker(), werker(), werker()]);
-    if (mijn === ronde) status('Tik op een foto die je niet op de tablet wilt; je krijgt er een uit dezelfde maand voor terug.');
+    if (mijn === ronde) {
+      var lig = gekozen.filter(function (f) { return f.staand === false; }).length;
+      status('Tik op een foto die je niet op de tablet wilt; je krijgt er een uit dezelfde maand voor terug.' + ($('ligvk').checked ? ' ' + lig + ' van de ' + gekozen.length + ' zijn liggend.' : ''));
+    }
   }
   async function lees(map, diep) {
     for await (var h of map.values()) {
@@ -165,6 +206,8 @@
     alles = Array.prototype.map.call(this.files, function (b) { return { bestand: b, dag: datumUit(b.name) || (b.lastModified ? new Date(b.lastModified).toISOString().slice(0, 10) : '') }; });
     if (alles.length) toon(); else status('');
   };
+  try { $('ligvk').checked = localStorage.getItem('fk-liggend') !== '0'; } catch (e) {}
+  $('ligvk').onchange = function () { try { localStorage.setItem('fk-liggend', this.checked ? '1' : '0'); } catch (e) {} };
   $('schud').onclick = function () { if (gewisseld && !confirm('Je hebt foto\'s gewisseld. Toch 100 nieuwe kiezen?')) return; window.scrollTo(0, 0); toon(); };
 
   // ---------- Versturen ----------
