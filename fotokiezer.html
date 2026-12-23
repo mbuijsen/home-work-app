@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fotokiezer</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f6f5f2;color:#1f2330;font:16px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:20px 14px 100px;max-width:900px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 6px}
+  p{margin:0 0 14px;color:#4a4f5a}
+  .kaart{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(20,25,40,.07);margin-bottom:14px}
+  button,.alsknop{border:0;border-radius:12px;background:#f1eee8;color:#1f2330;font:600 15px inherit;font-family:inherit;padding:12px 16px;cursor:pointer;display:inline-block}
+  .hoofd{background:#dde3f0;width:100%;padding:14px}
+  .klein{font-size:14px;color:#6b707b}
+  label.alsknop{width:100%;text-align:center;margin-top:8px}
+  input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+  #raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+  .f{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#ebe8e1;padding:0;display:block;width:100%}
+  .f canvas{width:100%;height:100%;object-fit:cover;display:block}
+  .f span{position:absolute;left:0;right:0;bottom:0;padding:10px 6px 4px;font-size:11px;font-weight:600;color:#fff;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+  .balk{position:fixed;left:0;right:0;bottom:0;background:#f6f5f2;border-top:1px solid #e2ded5;padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;justify-content:space-between}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+  <h1>Fotokiezer</h1>
+  <p>Kiest 100 willekeurige foto's, gespreid over de jaren. Je foto's blijven op dit toestel.</p>
+  <div class="kaart" id="start">
+    <button class="hoofd" id="map" type="button">Kies de cameramap</button>
+    <p class="klein" style="margin:10px 0 0">Kies DCIM → Camera en tik op "Deze map gebruiken". Bij veel foto's kan dit even duren.</p>
+    <label class="alsknop">Lukt dat niet? Kies uit de galerij<input type="file" id="los" accept="image/*" multiple></label>
+  </div>
+  <div class="kaart" id="status" hidden></div>
+  <div id="raster"></div>
+  <div class="balk" id="balk" hidden><span class="klein" id="info"></span><button id="schud" type="button">Opnieuw schudden</button></div>
+<script>
+(function () {
+  var AANTAL = 100, alles = [], gekozen = [], ronde = 0;
+  var $ = function (id) { return document.getElementById(id); };
+  var MND = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+  function status(t) { $('status').hidden = !t; $('status').textContent = t || ''; }
+  function datumUit(naam) {   // 20230514_123456.jpg, IMG-20230514-WA0001.jpg, 2023-05-14 ...
+    var m = /(19[89]\d|20\d\d)[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\d|3[01])/.exec(naam);
+    return m ? m[1] + '-' + m[2] + '-' + m[3] : '';
+  }
+  function schud(l) { for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
+  // Elke maand krijgt evenveel kans; per dag hooguit één foto zolang er genoeg dagen zijn
+  function kies(bron, n) {
+    var maanden = {}, dagen = {}, uit = [], rest = [];
+    schud(bron.slice()).forEach(function (f) { var k = f.dag ? f.dag.slice(0, 7) : '?'; (maanden[k] = maanden[k] || []).push(f); });
+    var lijsten = Object.keys(maanden).map(function (k) { return maanden[k]; });
+    while (uit.length < n && lijsten.length) {
+      schud(lijsten);
+      for (var i = 0; i < lijsten.length && uit.length < n; i++) {
+        var f = null;
+        while (lijsten[i].length && !f) { var x = lijsten[i].pop(); if (x.dag && dagen[x.dag]) rest.push(x); else f = x; }
+        if (f) { if (f.dag) dagen[f.dag] = 1; uit.push(f); }
+      }
+      lijsten = lijsten.filter(function (l) { return l.length; });
+    }
+    return uit.concat(schud(rest).slice(0, n - uit.length));
+  }
+  async function teken(vak, f) {
+    vak.replaceChildren();
+    try {
+      var b = f.bestand || await f.h.getFile();
+      var bmp = await createImageBitmap(b, { resizeWidth: 260, resizeQuality: 'medium', imageOrientation: 'from-image' });
+      if (vak._f !== f) return bmp.close();
+      var c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0); bmp.close();
+      vak.replaceChildren(c);
+      if (f.dag) { var s = document.createElement('span'); s.textContent = MND[Number(f.dag.slice(5, 7)) - 1] + ' ' + f.dag.slice(0, 4); vak.appendChild(s); }
+      return true;
+    } catch (e) { return false; }
+  }
+  async function vul(vak, f) {   // onleesbare foto: automatisch een andere
+    for (var p = 0; p < 5 && f; p++) { vak._f = f; if (await teken(vak, f) !== false) return; f = ander(vak); }
+  }
+  function ander(vak) {
+    var over = alles.filter(function (x) { return gekozen.indexOf(x) < 0; }), n = kies(over, 1)[0], i = gekozen.indexOf(vak._f);
+    if (!n) return null;
+    if (i >= 0) gekozen[i] = n; return n;
+  }
+  async function toon() {
+    var mijn = ++ronde;
+    gekozen = kies(alles, AANTAL).sort(function (a, b) { return a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0; });
+    var vakken = gekozen.map(function (f) {
+      var v = document.createElement('button'); v.type = 'button'; v.className = 'f'; v._f = f; v.title = 'Tik voor een andere foto';
+      v.onclick = function () { var n = ander(v); if (n) vul(v, n); }; return v;
+    });
+    $('raster').replaceChildren.apply($('raster'), vakken);
+    var jaren = alles.map(function (f) { return f.dag.slice(0, 4); }).filter(Boolean).sort();
+    $('info').textContent = gekozen.length + ' van ' + alles.length.toLocaleString('nl-NL') + (jaren.length ? ' · ' + jaren[0] + '–' + jaren[jaren.length - 1] : '');
+    $('balk').hidden = false; $('start').hidden = true;
+    status('Tik op een foto die je niet op de tablet wilt; je krijgt er een andere voor terug.');
+    var i = 0, werker = async function () { while (i < vakken.length && mijn === ronde) { var v = vakken[i++]; await vul(v, v._f); } };
+    await Promise.all([werker(), werker(), werker()]);
+  }
+  async function lees(map, diep) {
+    for await (var h of map.values()) {
+      if (h.kind === 'file') {
+        if (/\.(jpe?g|png|webp|heic|heif)$/i.test(h.name) && h.name[0] !== '.') alles.push({ h: h, dag: datumUit(h.name) });
+      } else if (diep < 3 && h.name[0] !== '.') await lees(h, diep + 1);
+      if (alles.length % 100 === 0) { status(alles.length.toLocaleString('nl-NL') + ' foto\'s gevonden…'); await new Promise(function (r) { setTimeout(r); }); }
+    }
+  }
+  $('map').onclick = async function () {
+    if (!window.showDirectoryPicker) return status('Deze browser kan geen map openen. Gebruik Chrome, of kies uit de galerij.');
+    var map; try { map = await window.showDirectoryPicker({ id: 'fotokiezer', mode: 'read', startIn: 'pictures' }); } catch (e) { if (e.name !== 'AbortError') status('Map openen lukt niet: ' + e.message); return; }
+    alles = []; status('Foto\'s zoeken…'); var t = Date.now();
+    try { await lees(map, 0); } catch (e) { return status('Lezen gestopt na ' + alles.length + ' foto\'s: ' + e.message); }
+    if (!alles.length) return status('Geen foto\'s gevonden in "' + map.name + '".');
+    console.log('gelezen in', Date.now() - t, 'ms'); toon();
+  };
+  $('los').onchange = function () {
+    alles = Array.prototype.map.call(this.files, function (b) { return { bestand: b, dag: datumUit(b.name) || (b.lastModified ? new Date(b.lastModified).toISOString().slice(0, 10) : '') }; });
+    if (alles.length) toon();
+  };
+  $('schud').onclick = function () { window.scrollTo(0, 0); toon(); };
+})();
+</script>
+</body>
+</html>
