@@ -20,10 +20,10 @@
   .f{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#ebe8e1;padding:0;display:block;width:100%}
   .f canvas{width:100%;height:100%;object-fit:cover;display:block}
   .f span{position:absolute;left:0;right:0;bottom:0;padding:10px 6px 4px;font-size:11px;font-weight:600;color:#fff;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.55))}
-  .balk{position:fixed;left:0;right:0;bottom:0;background:#f6f5f2;border-top:1px solid #e2ded5;padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;justify-content:space-between}
+  .balk{position:fixed;z-index:3;left:0;right:0;bottom:0;background:#f6f5f2;border-top:1px solid #e2ded5;padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;justify-content:space-between}
   .kn{display:flex;gap:8px;justify-content:flex-end;flex:none}
   .blauw{background:#dde3f0}
-  #laag{position:fixed;inset:0;background:rgba(20,25,40,.4);display:grid;place-items:center;padding:16px}
+  #laag{position:fixed;z-index:4;inset:0;background:rgba(20,25,40,.4);display:grid;place-items:center;padding:16px}
   .venster{width:100%;max-width:380px;margin:0}
   .venster p{margin:8px 0 12px}
   #code{width:100%;border:1px solid #e2ded5;border-radius:10px;padding:12px;font:inherit;margin-bottom:10px}
@@ -33,6 +33,10 @@
   #status{display:flex;align-items:center;gap:12px;position:sticky;top:8px;z-index:2}
   .f:not(.er)::after{content:'';position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-13px;border-radius:50%;border:3px solid #d8d4cb;border-top-color:#8a8f99;animation:draai .9s linear infinite}
   .meldrij{display:flex;align-items:center;gap:10px}
+  .ster{position:absolute;top:0;right:0;width:44px;height:44px;padding:0 0 8px 8px;background:none;border-radius:0;font-size:22px;line-height:1;color:#fff;text-shadow:0 0 4px rgba(0,0,0,.75);z-index:1}
+  .f.vast .ster{color:#f5b301}
+  .f.vast{box-shadow:0 0 0 3px #f5b301}
+  .f{cursor:pointer}
   .vink{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:600}
   .vink input{width:20px;height:20px;accent-color:#3d6fd6}
   [hidden]{display:none !important}
@@ -61,6 +65,27 @@
 <script>
 (function () {
   var AANTAL = 100, alles = [], gekozen = [], ronde = 0, weg = new Set(), gewisseld = false;
+  // Foto's met een ster blijven altijd (onthouden op naam, dus ook na vernieuwen van de pagina)
+  var vast = new Set();
+  try { vast = new Set(JSON.parse(localStorage.getItem('fk-vast') || '[]')); } catch (e) {}
+  function naamVan(f) { return f.bestand ? f.bestand.name : f.h.name; }
+  function isVast(f) { return vast.has(naamVan(f)); }
+  function sterKnop(vak) {
+    var f = vak._f, k = document.createElement('button'), zet = function () { var a = isVast(f); k.textContent = a ? '★' : '☆'; k.setAttribute('aria-pressed', a); k.setAttribute('aria-label', a ? 'Ster weghalen' : 'Altijd behouden'); vak.classList.toggle('vast', a); };
+    k.type = 'button'; k.className = 'ster'; zet();
+    k.onclick = function (e) {
+      e.stopPropagation(); if (isVast(f)) vast.delete(naamVan(f)); else vast.add(naamVan(f));
+      try { localStorage.setItem('fk-vast', JSON.stringify(Array.from(vast))); } catch (x) {}
+      zet(); klaarTekst();
+    };
+    return k;
+  }
+  function klaarTekst() {
+    if (laadt) return;
+    var lig = gekozen.filter(function (f) { return f.staand === false; }).length, st = gekozen.filter(isVast).length;
+    status('Tik op een foto voor een andere uit dezelfde maand. Met ☆ blijft hij altijd staan.' + (st ? ' ' + st + ' met ster.' : '') + ($('ligvk').checked ? ' ' + lig + ' van de ' + gekozen.length + ' liggend.' : ''));
+  }
+  var laadt = false;
   var SERVER = 'https://script.google.com/macros/s/AKfycbwCWhS_-4BLOKbHmw8MvrzVvuwdVojvb_JmLibv_TCefMbfkV6_eInpqjt1P313oWxFJA/exec';
   var $ = function (id) { return document.getElementById(id); };
   var MND = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
@@ -80,8 +105,9 @@
   }
   function schud(l) { for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
   // Elke maand krijgt evenveel kans; per dag hooguit één foto zolang er genoeg dagen zijn
-  function kies(bron, n) {
-    var maanden = {}, dagen = {}, uit = [], rest = [];
+  function kies(bron, n, bezet) {
+    var maanden = {}, dagen = {}, uit = [], rest = []; if (n <= 0) return [];
+    (bezet || []).forEach(function (f) { if (f.dag) dagen[f.dag] = 1; });
     schud(bron.slice()).forEach(function (f) { var k = f.dag ? f.dag.slice(0, 7) : '?'; (maanden[k] = maanden[k] || []).push(f); });
     var lijsten = Object.keys(maanden).map(function (k) { return maanden[k]; });
     while (uit.length < n && lijsten.length) {
@@ -96,7 +122,7 @@
     return uit.concat(schud(rest).slice(0, n - uit.length));
   }
   async function teken(vak, f) {
-    vak.replaceChildren(); vak.classList.remove('er');
+    vak.replaceChildren(); vak.classList.remove('er', 'vast');
     try {
       var b = f.bestand || await f.h.getFile();
       var bmp = await createImageBitmap(b, { resizeWidth: 260, resizeQuality: 'medium', imageOrientation: 'from-image' });
@@ -104,6 +130,7 @@
       var c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0); bmp.close();
       vak.replaceChildren(c); vak.classList.add('er');
       if (f.dag) { var s = document.createElement('span'); s.textContent = maandNaam(f.dag); vak.appendChild(s); }
+      vak.appendChild(sterKnop(vak));
       return true;
     } catch (e) { return false; }
   }
@@ -131,7 +158,7 @@
   }
   // Staande foto: zoek een liggende uit dezelfde maand (hooguit 15 pogingen); is die er niet, dan blijft de staande
   async function liefstLiggend(f) {
-    if (!$('ligvk').checked || !f.dag || !await isStaand(f)) return f;
+    if (!$('ligvk').checked || !f.dag || isVast(f) || !await isStaand(f)) return f;
     var i = gekozen.indexOf(f), nu = f, geprobeerd = new Set([f]); if (i < 0) return f;
     for (var p = 0; p < 15; p++) {
       var bezet = new Set(gekozen), dagen = {}; gekozen.forEach(function (x) { if (x !== nu && x.dag) dagen[x.dag] = 1; });
@@ -165,11 +192,12 @@
   }
   function maandNaam(d) { return MND[Number(d.slice(5, 7)) - 1] + ' ' + d.slice(0, 4); }
   async function toon() {
-    var mijn = ++ronde; gewisseld = false; weg = new Set();
-    gekozen = kies(alles, AANTAL).sort(function (a, b) { return a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0; });
+    var mijn = ++ronde; gewisseld = false; weg = new Set(); laadt = true;
+    var blijft = alles.filter(isVast);
+    gekozen = blijft.concat(kies(alles.filter(function (f) { return !isVast(f); }), AANTAL - blijft.length, blijft)).sort(function (a, b) { return a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0; });
     var vakken = gekozen.map(function (f) {
-      var v = document.createElement('button'); v.type = 'button'; v.className = 'f'; v._f = f; v.title = 'Tik voor een andere foto uit dezelfde maand';
-      v.onclick = function () { var n = ander(v); if (n) { gewisseld = true; vul(v, n); } }; return v;
+      var v = document.createElement('div'); v.className = 'f'; v._f = f; v.title = 'Tik voor een andere foto uit dezelfde maand';
+      v.onclick = function () { if (isVast(v._f)) { if (!laadt) status('Deze foto heeft een ster en blijft staan. Haal eerst de ster weg als je een andere wilt.'); return; } var n = ander(v); if (n) { gewisseld = true; vul(v, n); } }; return v;
     });
     $('raster').replaceChildren.apply($('raster'), vakken);
     var jaren = alles.map(function (f) { return f.dag.slice(0, 4); }).filter(Boolean).sort();
@@ -178,10 +206,7 @@
     var i = 0, af = 0, laden = function () { status(af + ' van ' + vakken.length + ' foto\'s geladen…', true); }; laden();
     var werker = async function () { while (i < vakken.length && mijn === ronde) { var v = vakken[i++]; await vul(v, v._f); if (mijn === ronde) { af++; laden(); } } };
     await Promise.all([werker(), werker(), werker()]);
-    if (mijn === ronde) {
-      var lig = gekozen.filter(function (f) { return f.staand === false; }).length;
-      status('Tik op een foto die je niet op de tablet wilt; je krijgt er een uit dezelfde maand voor terug.' + ($('ligvk').checked ? ' ' + lig + ' van de ' + gekozen.length + ' zijn liggend.' : ''));
-    }
+    if (mijn === ronde) { laadt = false; klaarTekst(); }
   }
   async function lees(map, diep) {
     for await (var h of map.values()) {
@@ -209,10 +234,10 @@
   try { $('ligvk').checked = localStorage.getItem('fk-liggend') !== '0'; } catch (e) {}
   $('ligvk').onchange = function () { try { localStorage.setItem('fk-liggend', this.checked ? '1' : '0'); } catch (e) {}
     if (!gekozen.length) return;   // foto's al in beeld: meteen opnieuw kiezen
-    if (gewisseld && !confirm('Je hebt foto\'s gewisseld. Toch 100 nieuwe kiezen?')) { this.checked = !this.checked; try { localStorage.setItem('fk-liggend', this.checked ? '1' : '0'); } catch (e) {} return; }
+    if (gewisseld && !confirm('Alle foto\'s zonder ster worden opnieuw gekozen. Doorgaan?')) { this.checked = !this.checked; try { localStorage.setItem('fk-liggend', this.checked ? '1' : '0'); } catch (e) {} return; }
     toon();
   };
-  $('schud').onclick = function () { if (gewisseld && !confirm('Je hebt foto\'s gewisseld. Toch 100 nieuwe kiezen?')) return; window.scrollTo(0, 0); toon(); };
+  $('schud').onclick = function () { if (gewisseld && !confirm('Alle foto\'s zonder ster worden opnieuw gekozen. Doorgaan?')) return; window.scrollTo(0, 0); toon(); };
 
   // ---------- Versturen ----------
   var bezig = false, set = '', klaarMet = new Set();
