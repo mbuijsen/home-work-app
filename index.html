@@ -23,6 +23,8 @@
     html.donker,html.donker body,html.donker iframe{background:#000}
     #bovenrand{position:fixed;left:0;right:0;top:0;height:0;background:#000;z-index:900;pointer-events:none;display:none}
     html.donker #bovenrand{display:block}
+    #iSaver{margin-top:8px}
+    @media (max-width:700px){#iSaver{display:none}}   /* telefoon heeft geen screensaver */
     /* Zakelijke foto's uit een lokale map (alleen laptop, Chrome/Edge). Alleen beeld: klikken gaat door naar de app. */
     #fotoLaag{position:fixed;inset:0;z-index:1000;background:#111;pointer-events:none;display:none;font-family:'Nunito','Segoe UI',sans-serif}
     #fotoLaag.aan{display:block}
@@ -85,6 +87,7 @@
   <div id="instPaneel">
     <div class="ikop"><b>Instellingen</b><button id="iSluit" type="button" aria-label="Sluiten">✕</button></div>
     <button id="iFotos" type="button" class="ibreed">Foto's op de tablet…</button>
+    <button id="iSaver" type="button" class="ibreed">Screensaver nu starten</button>
     <div class="ititel" id="iMapTitel">Screensaver-foto's (map op deze computer)</div>
     <div id="iStatus"></div>
     <div class="irij"><button id="iKies" type="button"></button><button id="iActiveer" type="button" style="display:none">Toestemming geven</button><button id="iLos" type="button" style="display:none">Loskoppelen</button></div>
@@ -321,6 +324,7 @@
         var f = document.getElementById('fotoScherm'); if (!f) return;
         f.remove(); window.hwaFotos = null; if (straksHerladen) location.reload();
       });
+      $i('iSaver').addEventListener('click', function () { paneel.classList.remove('open'); wiel.classList.remove('open'); vol(true); try { if (appBron) appBron.postMessage({ hwa: 'startSaver' }, '*'); } catch (e) {} });
       $i('iFotos').addEventListener('click', function () { paneel.classList.remove('open'); wiel.classList.remove('open'); vraagFotos(); });
       if (location.hash === '#fotos') { history.replaceState(null, '', location.pathname); vraagFotos(); }
       window.addEventListener('message', function (e) {
