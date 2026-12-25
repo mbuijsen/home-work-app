@@ -45,10 +45,14 @@
   .aantal{display:flex;gap:6px;margin-bottom:10px}
   .aantal button{flex:1;padding:9px}
   .aantal button.aan{background:#dde3f0}
-  #nu{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
-  #nu .f img{width:100%;height:100%;object-fit:cover;display:block}
-  #nu .f.kies{box-shadow:0 0 0 3px #c0392b}
-  #nu .f.kies::before{content:'✕';position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#c0392b;color:#fff;font-size:13px;display:grid;place-items:center;z-index:1}
+  #nu,#uit{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+  #nu .f img,#uit .f img{width:100%;height:100%;object-fit:cover;display:block}
+  #nu .f.kies,#uit .f.kies{box-shadow:0 0 0 3px #3d6fd6}
+  #uit .f img{opacity:.55}
+  #wegbalk{flex-wrap:wrap}
+  #wegbalk .kn{flex:1 1 auto;flex-wrap:wrap}
+  #wegbalk button,#wegbalk label{padding:12px 13px;width:auto;margin:0}
+  #nu .f.kies::before,#uit .f.kies::before{content:'✓';position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#3d6fd6;color:#fff;font-size:13px;display:grid;place-items:center;z-index:1}
   #meer{width:100%;margin-top:10px}
   .rood{background:#c0392b;color:#fff}
   .kruis{position:absolute;top:0;right:0;width:44px;height:44px;padding:0 0 8px 8px;background:none;font-size:18px;color:#fff;text-shadow:0 0 4px rgba(0,0,0,.8);z-index:1}
@@ -73,6 +77,11 @@
       <p class="klein" style="margin:8px 0 0">Kies DCIM → Camera en tik op "Deze map gebruiken".</p>
       <label class="alsknop">Of trek uit een stapel uit de galerij<input type="file" id="los" accept="image/*" multiple></label>
     </div>
+    <div class="kaart" id="uitkaart" hidden>
+      <b>Niet in de presentatie <span class="klein" id="uittel"></span></b>
+      <p class="klein">Deze foto's staan nog wel in Drive. Tik er een aan om hem weer te tonen of een andere foto te kiezen.</p>
+      <div id="uit"></div>
+    </div>
     <div class="kaart">
       <b>Nu op de tablet <span class="klein" id="telling"></span></b>
       <p class="klein" id="nuuitleg">Laden…</p>
@@ -84,7 +93,7 @@
   <div class="kaart" id="status" hidden></div>
   <div id="raster"></div>
   <div class="balk" id="balk" hidden><span class="klein" id="info"></span><span class="kn"><button id="schud" type="button">Schudden</button><button id="zet" class="blauw" type="button">Zet op de tablet</button></span></div>
-  <div class="balk" id="wegbalk" hidden><span class="klein" id="weginfo"></span><span class="kn"><button id="wegniet" type="button">Annuleren</button><button id="wegja" class="rood" type="button">Weghalen</button></span></div>
+  <div class="balk" id="wegbalk" hidden><span class="klein" id="weginfo"></span><span class="kn"><button id="wegniet" type="button">Annuleren</button><button id="wegja" type="button">Weghalen</button><button id="verberg" class="blauw" type="button">Niet tonen</button><button id="weertonen" type="button">Weer tonen</button><label class="alsknop blauw" id="vervangknop">Andere foto<input type="file" id="vervang" accept="image/*"></label></span></div>
   <form id="laag" hidden><div class="kaart venster">
     <b id="laagtitel">Op de tablet zetten</b>
     <p class="klein" id="uitleg"></p>
@@ -161,6 +170,11 @@
       }
     } catch (e) {}
     return '';
+  }
+  async function dagVan(b) {
+    var dag = datumUit(b.name) || await exifDag(b);
+    if (!dag && b.lastModified && Date.now() - b.lastModified > 36e5) dag = new Date(b.lastModified).toISOString().slice(0, 10);   // net gekopieerd = geen echte datum
+    return dag;
   }
   function schud(l) { for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
   // Elke maand krijgt evenveel kans; per dag hooguit één foto zolang er genoeg dagen zijn
@@ -295,9 +309,7 @@
       modus = x[1]; var lijst = Array.prototype.slice.call(this.files);
       alles = [];
       for (var i = 0; i < lijst.length; i++) {
-        var b = lijst[i], dag = datumUit(b.name) || await exifDag(b);
-        if (!dag && b.lastModified && Date.now() - b.lastModified > 36e5) dag = new Date(b.lastModified).toISOString().slice(0, 10);   // net gekopieerd = geen echte datum
-        alles.push({ bestand: b, dag: dag });
+        alles.push({ bestand: lijst[i], dag: await dagVan(lijst[i]) });
       }
       if (alles.length) toon(); else status('');
     };
@@ -383,22 +395,33 @@
   };
 
   // ---------- Nu op de tablet ----------
-  var nu = [], getoond = 0, wegKeuze = new Set(), PER = 24;
-  function wegBalk() { var n = wegKeuze.size; $('wegbalk').hidden = !n; $('weginfo').textContent = n + (n === 1 ? ' foto' : ' foto\'s') + ' gekozen'; $('wegja').textContent = 'Weghalen'; }
-  async function laadNu() {
-    wegKeuze.clear(); wegBalk(); $('nu').replaceChildren(); getoond = 0; $('meer').hidden = true; $('telling').textContent = ''; $('nuuitleg').textContent = 'Laden…';
-    try { nu = (await post({ actie: 'lijst' })).fotos; } catch (e) { $('nuuitleg').textContent = 'Laden lukt niet (' + e.message + ').'; return; }
-    nu.sort(function (a, b) { return a.op < b.op ? 1 : -1; });
-    $('telling').textContent = '(' + nu.length + ')';
-    $('nuuitleg').textContent = !nu.length ? 'Nog geen foto\'s.' : 'Tik foto\'s aan om ze weg te halen. Op je telefoon blijven ze staan.' + (nu.some(function (f) { return !f.eigen; }) ? ' Foto\'s met "Drive" beheer je in Google Drive zelf.' : '');
-    meer();
+  var nu = [], uitl = [], getoond = 0, wegKeuze = new Map(), PER = 24;   // kiezen kan in een van de twee lijsten tegelijk
+  function wegBalk() {
+    var l = Array.from(wegKeuze.values()), n = l.length, uit = n && l[0].uit;
+    $('wegbalk').hidden = !n; $('weginfo').textContent = n + (n === 1 ? ' foto' : ' foto\'s') + ' gekozen';
+    $('wegja').hidden = l.some(function (f) { return !f.eigen; });   // zelf in Drive gezet: daar blijft de app van af
+    $('verberg').hidden = !!uit; $('weertonen').hidden = !uit; $('vervangknop').hidden = !uit || n !== 1;
   }
-  async function meer() {
-    var stuk = nu.slice(getoond, getoond + PER); getoond += stuk.length; $('meer').hidden = getoond >= nu.length;
+  function leegKeuze() { wegKeuze.clear(); Array.prototype.forEach.call(document.querySelectorAll('.f.kies'), function (v) { v.classList.remove('kies'); }); wegBalk(); }
+  async function laadNu() {
+    leegKeuze(); $('nu').replaceChildren(); $('uit').replaceChildren(); getoond = 0; $('meer').hidden = $('uitkaart').hidden = true; $('telling').textContent = ''; $('nuuitleg').textContent = 'Laden…';
+    var l; try { l = (await post({ actie: 'lijst' })).fotos; } catch (e) { $('nuuitleg').textContent = 'Laden lukt niet (' + e.message + ').'; return; }
+    l.sort(function (a, b) { return a.op < b.op ? 1 : -1; });
+    nu = l.filter(function (f) { return !f.uit; }); uitl = l.filter(function (f) { return f.uit; }).sort(function (a, b) { return a.uit - b.uit; });
+    $('telling').textContent = '(' + nu.length + ')'; $('uittel').textContent = '(' + uitl.length + ')'; $('uitkaart').hidden = !uitl.length;
+    $('nuuitleg').textContent = !nu.length ? 'Nog geen foto\'s.' : 'Tik foto\'s aan om ze niet te tonen of weg te halen. Op je telefoon blijven ze staan.' + (l.some(function (f) { return !f.eigen; }) ? ' Foto\'s met "Drive" kun je alleen in Google Drive zelf weghalen.' : '');
+    await vakjes(uitl, $('uit')); meer();
+  }
+  function meer() { var stuk = nu.slice(getoond, getoond + PER); getoond += stuk.length; $('meer').hidden = getoond >= nu.length; return vakjes(stuk, $('nu')); }
+  async function vakjes(stuk, waar) {
     var vak = {};
     stuk.forEach(function (f) {
-      var v = document.createElement('div'), s = document.createElement('span'); v.className = 'f'; s.textContent = f.wie; v.appendChild(s); vak[f.id] = v; $('nu').appendChild(v);
-      if (f.eigen) v.onclick = function () { if (wegKeuze.has(f.id)) wegKeuze.delete(f.id); else wegKeuze.add(f.id); v.classList.toggle('kies'); wegBalk(); };
+      var v = document.createElement('div'), s = document.createElement('span'); v.className = 'f'; s.textContent = f.uit === 2 ? 'Vervangen' : f.wie; v.appendChild(s); vak[f.id] = v; waar.appendChild(v);
+      v.onclick = function () {
+        if (bezig) return;
+        var eerste = wegKeuze.values().next().value; if (eerste && !eerste.uit !== !f.uit) leegKeuze();
+        if (wegKeuze.has(f.id)) wegKeuze.delete(f.id); else wegKeuze.set(f.id, f); v.classList.toggle('kies'); wegBalk();
+      };
     });
     for (var i = 0; i < stuk.length; i += 12) {
       var ids = stuk.slice(i, i + 12).map(function (f) { return f.id; }), d = {};
@@ -407,11 +430,25 @@
     }
   }
   $('meer').onclick = meer;
-  $('wegniet').onclick = function () { wegKeuze.clear(); Array.prototype.forEach.call(document.querySelectorAll('#nu .kies'), function (v) { v.classList.remove('kies'); }); wegBalk(); };
-  $('wegja').onclick = async function () {
-    if (bezig) return; bezig = true; $('wegja').textContent = 'Bezig…';
-    try { var ids = Array.from(wegKeuze); for (var i = 0; i < ids.length; i += 50) await post({ actie: 'weg', ids: ids.slice(i, i + 50) }); APP.anders(); } catch (e) { alert(fout(e).replace('Versturen', 'Weghalen')); }
+  $('wegniet').onclick = function () { if (!bezig) leegKeuze(); };
+  async function doe(werk) {
+    if (bezig) return; bezig = true; $('weginfo').textContent = 'Bezig…';
+    try { await werk(Array.from(wegKeuze.keys())); APP.anders(); } catch (e) { alert(fout(e).replace('Versturen', 'Aanpassen')); }
     bezig = false; laadNu();
+  }
+  async function perStuk(ids, o) { for (var i = 0; i < ids.length; i += 50) await post(Object.assign({ ids: ids.slice(i, i + 50) }, o)); }
+  $('verberg').onclick = function () { doe(function (ids) { return perStuk(ids, { actie: 'uit', stand: 1 }); }); };
+  $('weertonen').onclick = function () { doe(function (ids) { return perStuk(ids, { actie: 'uit', stand: 0 }); }); };
+  $('wegja').onclick = function () { var n = wegKeuze.size; if (confirm((n === 1 ? 'Deze foto' : 'Deze ' + n + ' foto\'s') + ' uit Drive weghalen? Op je telefoon blijft alles staan.')) doe(function (ids) { return perStuk(ids, { actie: 'weg' }); }); };
+  $('vervang').onclick = function () { this.value = ''; };
+  $('vervang').onchange = function () {   // nieuwe foto erbij; de oude blijft in Drive, maar buiten de presentatie
+    var b = this.files[0], oud = wegKeuze.values().next().value; if (!b || !oud) return;
+    doe(async function () {
+      if (nu.length + uitl.length >= 500) throw new Error('VOL_500');
+      var dag = await dagVan(b);
+      await post({ actie: 'foto', soort: oud.eigen ? oud.soort : 'los', set: oud.set || 's' + Date.now(), naam: (dag || 'foto') + '_v', data: await verklein({ bestand: b }) });
+      await post({ actie: 'uit', ids: [oud.id], stand: 2 });
+    });
   };
   laadNu();
 })();

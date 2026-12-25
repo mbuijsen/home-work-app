@@ -295,13 +295,14 @@
           nieuw.classList.add('zicht'); oud.classList.remove('zicht'); laagNr = 1 - laagNr; fouten = 0;
         }).catch(function () { if (++fouten >= 3) stop(); else volgende(); });
       }
-      function stop() { clearInterval(tFoto); clearInterval(tKlok); laag.classList.remove('aan'); var ks = document.getElementById('kSec'); if (ks) ks.dataset.gezet = ''; }
+      function buiten(aan) { try { if (appBron) appBron.postMessage({ hwa: 'fotoBuiten', aan: aan }, '*'); } catch (e) {} }
+      function stop() { clearInterval(tFoto); clearInterval(tKlok); laag.classList.remove('aan'); buiten(false); var ks = document.getElementById('kSec'); if (ks) ks.dataset.gezet = ''; }
       function start() {
         if (!handle || !mag) return;
         scan(handle, 0, []).then(function (l) {
           if (!wantsAan || !l.length) return;   // map leeg of intussen alweer uit
           lijst = schud(l); pos = 0; fouten = 0;
-          laag.classList.add('aan'); klok(); clearInterval(tKlok); tKlok = setInterval(klok, 1000);
+          laag.classList.add('aan'); buiten(true); klok(); clearInterval(tKlok); tKlok = setInterval(klok, 1000);
           volgende(); clearInterval(tFoto); tFoto = setInterval(volgende, Math.max(5, sec()) * 1000);
         }).catch(function () { /* G: niet beschikbaar: gewone screensaver blijft */ });
       }
