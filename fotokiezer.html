@@ -144,6 +144,24 @@
     var m = /(19[89]\d|20\d\d)[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\d|3[01])/.exec(naam);
     return m ? m[1] + '-' + m[2] + '-' + m[3] : '';
   }
+  // Opnamedatum uit de foto zelf (galerijfoto's hebben vaak geen datum in de naam)
+  async function exifDag(b) {
+    try {
+      var d = new DataView(await b.slice(0, 131072).arrayBuffer()); if (d.getUint16(0) !== 0xFFD8) return '';
+      for (var p = 2; p + 10 < d.byteLength;) {
+        var m = d.getUint16(p); if ((m & 0xFF00) !== 0xFF00 || m === 0xFFDA) return '';
+        if (m === 0xFFE1 && d.getUint32(p + 4) === 0x45786966) {
+          var t = p + 10, le = d.getUint16(t) === 0x4949, uit = '';
+          var ifd = function (o) { var n = d.getUint16(o, le), r = {}; for (var i = 0; i < n; i++) { var e = o + 2 + i * 12; r[d.getUint16(e, le)] = d.getUint32(e + 8, le); } return r; };
+          var tekst = function (o) { var s = ''; for (var i = 0; i < 10; i++) s += String.fromCharCode(d.getUint8(t + o + i)); return /^(19|20)\d\d:\d\d:\d\d$/.test(s) ? s.replace(/:/g, '-') : ''; };
+          var een = ifd(t + d.getUint32(t + 4, le)); if (een[0x8769]) { var twee = ifd(t + een[0x8769]); if (twee[0x9003]) uit = tekst(twee[0x9003]); }
+          return uit || (een[0x0132] ? tekst(een[0x0132]) : '');
+        }
+        p += 2 + d.getUint16(p + 2);
+      }
+    } catch (e) {}
+    return '';
+  }
   function schud(l) { for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
   // Elke maand krijgt evenveel kans; per dag hooguit één foto zolang er genoeg dagen zijn
   function kies(bron, n, bezet) {
@@ -273,9 +291,14 @@
     var k = $(x[0]);
     k.onclick = function () { this.value = ''; window.scrollTo(0, 0); status('Foto\'s ophalen uit de galerij…', true); };
     k.addEventListener('cancel', function () { status(''); });
-    k.onchange = function () {
-      modus = x[1];
-      alles = Array.prototype.map.call(this.files, function (b) { return { bestand: b, dag: datumUit(b.name) || (b.lastModified ? new Date(b.lastModified).toISOString().slice(0, 10) : '') }; });
+    k.onchange = async function () {
+      modus = x[1]; var lijst = Array.prototype.slice.call(this.files);
+      alles = [];
+      for (var i = 0; i < lijst.length; i++) {
+        var b = lijst[i], dag = datumUit(b.name) || await exifDag(b);
+        if (!dag && b.lastModified && Date.now() - b.lastModified > 36e5) dag = new Date(b.lastModified).toISOString().slice(0, 10);   // net gekopieerd = geen echte datum
+        alles.push({ bestand: b, dag: dag });
+      }
       if (alles.length) toon(); else status('');
     };
   });

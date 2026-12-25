@@ -91,6 +91,7 @@
     <div class="imeld" id="iMeld"></div>
     <div class="iveld"><label for="iKlok">Klok</label><select id="iKlok"><option value="digitaal">Digitaal (cijfers)</option><option value="analoog">Analoog (wijzers)</option></select></div>
     <div class="iveld"><label for="iWeergave">Weergave</label><select id="iWeergave"><option value="rand">Hele foto, rand vervaagd</option><option value="vul">Scherm vullen (bijsnijden)</option></select></div>
+    <div class="iveld"><label for="iVol">Schermvullend</label><select id="iVol"><option value="aan">Aan</option><option value="uit">Uit</option></select></div>
     <div class="iveld"><label for="iSec">Foto wisselt elke</label><select id="iSec"><option value="10">10 seconden</option><option value="15">15 seconden</option><option value="30">30 seconden</option><option value="60">1 minuut</option><option value="300">5 minuten</option><option value="900">15 minuten</option></select></div>
     <div class="iklein" id="iUitleg">Zonder gekoppelde map (of als die niet bereikbaar is) toont de screensaver de foto's uit Google Drive.</div>
   </div>
@@ -189,6 +190,7 @@
       }
       function wielKlik() {
         var open = !paneel.classList.contains('open');
+        $i('iVol').value = volAan() ? 'aan' : 'uit';
         paneel.classList.toggle('open', open); wiel.classList.toggle('open', open); meld('');
         if (open) {
           if (handle) handle.queryPermission({ mode: 'read' }).then(function (r) { mag = r === 'granted'; ververs(); }).catch(ververs); else ververs();
@@ -215,6 +217,18 @@
       $i('iWeergave').value = opg('hwa-weergave', 'rand');
       $i('iSec').value = String(sec());
       if (!$i('iSec').value) $i('iSec').value = '15';
+      // ---------- Schermvullend (zonder balken van Android) ----------
+      // De browser staat dit alleen toe vlak na een aanraking. Daarom gaat hij aan bij een tik en blijft hij aan, ook tijdens de screensaver.
+      function volAan() { var k = opg('hwa-vol', ''); return k ? k === 'aan' : opg('hwa-tablet', '') === '1'; }
+      function vol(aan) {
+        try {
+          if (!aan) { if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); return; }
+          if (!volAan() || document.fullscreenElement || document.getElementById('fotoScherm')) return;
+          document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(function () {});
+        } catch (x) {}
+      }
+      $i('iVol').addEventListener('change', function () { try { localStorage.setItem('hwa-vol', this.value); } catch (e) {} vol(this.value === 'aan'); });
+      if (!document.documentElement.requestFullscreen) $i('iVol').parentNode.style.display = 'none';
       var appBron = null;
       function stuurKlok() { try { if (appBron) appBron.postMessage({ hwa: 'klok', stijl: opg('hwa-klok', 'digitaal'), vul: opg('hwa-weergave', 'rand') === 'vul', sec: Number(opg('hwa-sec', '')) || 0 }, '*'); } catch (e) {} }
       $i('iKlok').value = opg('hwa-klok', 'digitaal');
@@ -323,12 +337,14 @@
         else if (d.hwa === 'nacht') laag.classList.toggle('nacht', !!d.aan);
         else if (d.hwa === 'vraagKlok') { appBron = e.source; stuurKlok(); }
         else if (d.hwa === 'vraagWiel') { appBron = e.source; eigen = true; wiel.style.display = 'none'; try { e.source.postMessage({ hwa: 'wiel', aan: true, let: !!handle && !mag }, '*'); } catch (x) {} }
+        else if (d.hwa === 'tik') { try { localStorage.setItem('hwa-tablet', d.tablet ? '1' : '0'); } catch (x) {} vol(true); }
+        else if (d.hwa === 'typen') vol(false);   // toetsenbord: gewone weergave, anders valt het invoerveld erachter
         else if (d.hwa === 'instellingen') { plaatsPaneel(d); wielKlik(); }
         else if (d.hwa === 'code' && wachtFotos) { wachtFotos = false; toonFotos(d); }
         else if (d.hwa === 'herlaad' && document.getElementById('fotoScherm')) straksHerladen = true;   // eerst het fotoscherm afmaken
         else if (d.hwa === 'herlaad') {   // nieuwe versie: app opnieuw laden
           wantsAan = false; stop();
-          if (handle) { var fr = document.getElementById('app'); fr.src = fr.src; }   // met gekoppelde fotomap alleen de app zelf, anders vervalt de maptoestemming
+          if (handle || document.fullscreenElement) { var fr = document.getElementById('app'); fr.src = fr.src; }   // alleen de app zelf: anders vervalt de maptoestemming of het schermvullende beeld
           else location.reload();
         }
       });
