@@ -56,14 +56,35 @@
   #nu .f.kies,#uit .f.kies{box-shadow:0 0 0 3px #3d6fd6}
   #uit .f img{opacity:.55}
   #wegbalk{flex-wrap:wrap}
-  #wegbalk .kn{flex:1 1 auto;flex-wrap:wrap}
-  #wegbalk button,#wegbalk label{padding:12px 13px;width:auto;margin:0}
+  #wegbalk .kn{flex:1 0 100%}
+  #wegbalk .kn > *{flex:1;text-align:center;white-space:nowrap}
+  #wegbalk button,#wegbalk label{padding:12px 6px;width:auto;margin:0}
+  #wegbalk #wegniet{padding:4px 12px;background:none}
   #nu .f.kies::before,#uit .f.kies::before{content:'✓';position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#3d6fd6;color:#fff;font-size:13px;display:grid;place-items:center;z-index:1}
   #meer{width:100%;margin-top:10px}
   .rood{background:#c0392b;color:#fff}
   .kruis{position:absolute;top:0;right:0;width:44px;height:44px;padding:0 0 8px 8px;background:none;font-size:18px;color:#fff;text-shadow:0 0 4px rgba(0,0,0,.8);z-index:1}
   .vink{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:600}
   .vink input{width:20px;height:20px;accent-color:#3d6fd6}
+  header h1{font-size:20px}
+  h2{font-size:14px;font-weight:600;color:#6b707b;margin:18px 4px 8px}
+  .rijen{padding:4px 0}
+  .rij{display:flex;align-items:center;gap:14px;width:100%;padding:13px 16px;background:none;border-radius:0;text-align:left;cursor:pointer;color:#1f2330}
+  .rijpaar{display:flex;align-items:center;border-top:1px solid #efece5}
+  .rijpaar .rij{flex:1;min-width:0;padding-right:0}
+  .rijpaar b{white-space:nowrap}
+  .stap{display:flex;align-items:center;flex:none;padding-right:6px}
+  .stap button{width:36px;height:48px;padding:0;background:none;color:#8a8f99;font-size:22px;font-weight:500}
+  .stap button:disabled{opacity:.35}
+  .stap output{min-width:30px;text-align:center;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+  .rij svg{width:24px;height:24px;flex:none;color:#4a4f5a}
+  .rij span{flex:1;min-width:0}
+  .rij b{display:block;font-size:16px;font-weight:600}
+  .rij small{display:block;font-size:13.5px;font-weight:400;color:#6b707b}
+  .rij .pijl{width:18px;height:18px;color:#9a9da5;transition:transform .15s}
+  .voet{display:flex;align-items:center;gap:14px;margin:-6px 16px 0 54px;padding:0 0 10px;font-size:13.5px;color:#6b707b;cursor:default}
+  .voet button,.voet b{padding:4px 0;background:none;border-radius:0;color:#3158b0;font-size:13.5px;font-weight:600;cursor:pointer}
+  .aantal button span{font-weight:400;color:#6b707b}
   [hidden]{display:none !important}
 </style>
 </head>
@@ -71,36 +92,26 @@
   <header><h1>Foto's beheren</h1><button id="terug" type="button" aria-label="Terug" title="Terug">✕</button></header>
   <div class="kaart" id="status" hidden></div>
   <div id="thuis">
-    <div class="kaart">
-      <b>Zelf kiezen</b>
-      <p class="klein">Voeg een of meer foto's toe. Ze blijven staan tot iemand ze weghaalt.</p>
-      <label class="alsknop hoofd">Kies foto's<input type="file" id="eigen" accept="image/*" multiple></label>
+    <h2>Foto's toevoegen</h2>
+    <div class="kaart rijen">
+      <label class="rij"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/></svg><span><b>Handmatig kiezen</b><small>Je kiest zelf uit je galerij</small></span><svg class="pijl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><input type="file" id="eigen" accept="image/*" multiple></label>
+      <div class="rijpaar"><button class="rij" id="map" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3c5 0 5 10 10 10h3M17.5 14.5L20 17l-2.5 2.5M4 17h3c1.7 0 2.8-1.200 3.700-2.700M13.300 9.700C14.200 8.200 15.300 7 17 7h3M17.500 4.500L20 7l-2.500 2.500"/></svg><span><b>Willekeurige selectie</b><small id="maptekst">100 foto's uit je cameramap</small></span></button><div class="stap" id="stap" role="group" aria-label="Aantal foto's"><button type="button" data-d="-10" aria-label="10 minder">−</button><output id="aantal">100</output><button type="button" data-d="10" aria-label="10 meer">+</button></div></div>
+      <div class="voet" id="maplinks" hidden><span id="maplijst"></span><button type="button" id="bijwerk">Bijwerken</button><button type="button" id="anderemap" hidden>Andere map</button></div>
+      <label class="voet" id="losknop" hidden><span>Deze browser kan geen map openen.</span><b>Kies zelf een stapel</b><input type="file" id="los" accept="image/*" multiple></label>
     </div>
+    <h2>Google Drive</h2>
     <div class="kaart">
-      <b>Laat verrassen</b>
-      <p class="klein">Willekeurige foto's, gespreid over de jaren. Vervangt je vorige verrassing.</p>
-      <div class="aantal" id="aantal"><button type="button" data-n="25">25</button><button type="button" data-n="50">50</button><button type="button" data-n="100">100</button></div>
-      <button class="hoofd" id="map" type="button">Kies de cameramap</button>
-      <p class="klein" id="maptekst" style="margin:8px 0">Kies DCIM → Camera en tik op "Deze map gebruiken". De eerste keer lezen duurt een paar minuten.</p>
-      <div class="links" id="maplinks" hidden><button type="button" id="bijwerk">Lijst bijwerken</button><button type="button" id="anderemap">Andere map</button></div>
-      <label class="alsknop">Of trek uit een stapel uit de galerij<input type="file" id="los" accept="image/*" multiple></label>
-    </div>
-    <div class="kaart" id="uitkaart" hidden>
-      <b>Niet in de presentatie <span class="klein" id="uittel"></span></b>
-      <p class="klein">Deze foto's staan nog wel in Drive. Tik er een aan om hem weer te tonen of een andere foto te kiezen.</p>
-      <div id="uit"></div>
-    </div>
-    <div class="kaart">
-      <b>Nu op de tablet <span class="klein" id="telling"></span></b>
+      <div class="aantal" id="lijstkeuze"><button type="button" data-l="nu" class="aan">Zichtbaar <span id="telling"></span></button><button type="button" data-l="uit">Verborgen <span id="uittel"></span></button></div>
       <p class="klein" id="nuuitleg">Laden…</p>
       <div id="nu"></div>
       <button type="button" id="meer" hidden>Meer laden</button>
+      <div id="uit" hidden></div>
     </div>
   </div>
   <label class="vink" id="ligrij" hidden><input type="checkbox" id="ligvk" checked> Voorkeur voor liggende foto's</label>
   <div id="raster"></div>
   <div class="balk" id="balk" hidden><span class="klein" id="info"></span><span class="kn"><button id="schud" type="button">Schudden</button><button id="zet" class="blauw" type="button">Zet op de tablet</button></span></div>
-  <div class="balk" id="wegbalk" hidden><span class="klein" id="weginfo"></span><span class="kn"><button id="wegniet" type="button">Annuleren</button><button id="wegja" type="button">Weghalen</button><button id="verberg" class="blauw" type="button">Niet tonen</button><button id="weertonen" type="button">Weer tonen</button><label class="alsknop blauw" id="vervangknop">Andere foto<input type="file" id="vervang" accept="image/*"></label></span></div>
+  <div class="balk" id="wegbalk" hidden><span class="klein" id="weginfo"></span><button id="wegniet" type="button" aria-label="Annuleren" title="Annuleren">✕</button><span class="kn"><button id="wegja" type="button">Verwijderen</button><button id="verberg" class="blauw" type="button">Verbergen</button><button id="weertonen" type="button">Weer tonen</button><label class="alsknop blauw" id="vervangknop">Vervangen<input type="file" id="vervang" accept="image/*"></label></span></div>
   <form id="laag" hidden><div class="kaart venster">
     <b id="laagtitel">Op de tablet zetten</b>
     <p class="klein" id="uitleg"></p>
@@ -312,9 +323,11 @@
     if (!f.h) throw new Error('weg'); return f.h.getFile();
   }
   function camTekst() {
-    $('map').textContent = cam ? 'Trek foto\'s uit de cameramap' : 'Kies de cameramap'; $('maplinks').hidden = !cam;
-    if (cam) $('maptekst').textContent = cam.lijst.length.toLocaleString('nl-NL') + ' foto\'s in "' + cam.map.name + '", lijst van ' + new Date(cam.gen).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' }) + '. Nieuwe foto\'s erbij? Werk de lijst bij, dat duurt een paar minuten.';
+    $('maplinks').hidden = !cam; $('losknop').hidden = !!window.showDirectoryPicker; $('anderemap').hidden = true;
+    $('maptekst').textContent = cam ? 'uit je ' + cam.lijst.length.toLocaleString('nl-NL') + ' foto\'s' : 'Kies eenmalig de map DCIM → Camera';
+    if (cam) $('maplijst').textContent = 'Lijst van ' + new Date(cam.gen).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' });
   }
+  camTekst();
   camDoe(false, function (k) { return k.get('cam'); }).then(function (c) { if (c && !cam) { cam = c; camTekst(); } }).catch(function () {});
   async function magLezen(map) {
     try { return await map.queryPermission({ mode: 'read' }) === 'granted' || await map.requestPermission({ mode: 'read' }) === 'granted'; } catch (e) { return false; }
@@ -344,17 +357,27 @@
   }
   async function uitLijst() {
     modus = 'verras'; window.scrollTo(0, 0); status('Lijst openen…', true);
-    if (!await magLezen(cam.map)) return status('Geen toestemming gekregen voor de map. Probeer het nog eens, of kies de map opnieuw met "Andere map".');
+    if (!await magLezen(cam.map)) return mapMis('Geen toestemming gekregen voor de map. Probeer het nog eens, of kies de map opnieuw met "Andere map".');
     alles = cam.lijst.map(function (x, i) { return { naam: x[0], dag: x[1], nr: i, gen: cam.gen }; });
     for (var p = 0, goed = false; p < 5 && !goed; p++) try { await bestandVan(alles[Math.floor(Math.random() * alles.length)]); goed = true; } catch (e) {}
-    if (!goed) { alles = []; return status('De bewaarde lijst werkt niet meer. Tik op "Lijst bijwerken" of "Andere map".'); }
+    if (!goed) { alles = []; return mapMis('De bewaarde lijst werkt niet meer. Tik op "Bijwerken" of "Andere map".'); }
     toon();
   }
+  // Aantal per tien, 10 t/m 200, onthouden per telefoon
+  function zetAantal(n) {
+    AANTAL = Math.max(10, Math.min(200, n)); $('aantal').textContent = AANTAL;
+    var k = $('stap').querySelectorAll('button'); k[0].disabled = AANTAL <= 10; k[1].disabled = AANTAL >= 200;
+    try { localStorage.setItem('fk-aantal2', AANTAL); } catch (e) {}
+  }
+  var eerder = 0; try { eerder = Number(localStorage.getItem('fk-aantal2')); } catch (e) {} zetAantal(eerder || 100);
+  $('stap').onclick = function (e) { var b = e.target.closest('button'); if (b) zetAantal(AANTAL + Number(b.dataset.d)); };
+  function mapMis(t) { $('anderemap').hidden = false; status(t); }   // knop alleen tonen als hij nodig is
   $('map').onclick = function () { return cam ? uitLijst() : kiesMap(); };
   $('anderemap').onclick = kiesMap;
   $('bijwerk').onclick = async function () {
+    if (!confirm('Nieuwe foto\'s van je telefoon meenemen? Dit duurt een paar minuten; laat het scherm zolang open.')) return;
     modus = 'verras'; window.scrollTo(0, 0); status('Lijst bijwerken…', true);
-    if (!await magLezen(cam.map)) return status('Geen toestemming gekregen voor de map. Kies de map opnieuw met "Andere map".');
+    if (!await magLezen(cam.map)) return mapMis('Geen toestemming gekregen voor de map. Kies de map opnieuw met "Andere map".');
     return leesMap(cam.map);
   };
   [['los', 'verras'], ['eigen', 'los']].forEach(function (x) {
@@ -381,9 +404,6 @@
     if (modus && gekozen.length) { if (gewisseld && !confirm('Deze keuze weggooien?')) return; return thuis(); }
     APP.sluit();
   };
-  function zetAantal(n) { AANTAL = n; Array.prototype.forEach.call($('aantal').children, function (b) { b.classList.toggle('aan', Number(b.dataset.n) === n); }); try { localStorage.setItem('fk-aantal', n); } catch (e) {} }
-  $('aantal').onclick = function (e) { if (e.target.dataset.n) zetAantal(Number(e.target.dataset.n)); };
-  var bewaard = 0; try { bewaard = Number(localStorage.getItem('fk-aantal')); } catch (e) {} zetAantal([25, 50, 100].indexOf(bewaard) >= 0 ? bewaard : 100);
 
   try { $('ligvk').checked = localStorage.getItem('fk-liggend') !== '0'; } catch (e) {}
   $('ligvk').onchange = function () { try { localStorage.setItem('fk-liggend', this.checked ? '1' : '0'); } catch (e) {}
@@ -414,7 +434,7 @@
   $('zet').onclick = function () {
     set = ''; klaarMet = new Set(); $('meld').textContent = ''; $('voort').hidden = true; $('stuur').hidden = false; $('stuur').textContent = 'Versturen'; $('dicht').textContent = 'Terug';
     $('laagtitel').textContent = gekozen.length + (gekozen.length === 1 ? ' foto' : ' foto\'s') + ' op de tablet zetten';
-    $('uitleg').textContent = modus === 'los' ? 'Ze komen erbij. Iedereen met de app kan ze zien.' : 'Je vorige verrassing wordt vervangen. Iedereen met de app kan de foto\'s zien.';
+    $('uitleg').textContent = modus === 'los' ? 'Ze komen erbij. Iedereen met de app kan ze zien.' : 'Je vorige willekeurige selectie wordt vervangen. Iedereen met de app kan de foto\'s zien.';
     $('laag').hidden = false;
   };
   $('dicht').onclick = function () { if (bezig) return; $('laag').hidden = true; if ($('stuur').hidden) { thuis(); laadNu(); } };
@@ -461,15 +481,24 @@
   }
   function leegKeuze() { wegKeuze.clear(); Array.prototype.forEach.call(document.querySelectorAll('.f.kies'), function (v) { v.classList.remove('kies'); }); wegBalk(); }
   async function laadNu() {
-    leegKeuze(); $('nu').replaceChildren(); $('uit').replaceChildren(); getoond = 0; $('meer').hidden = $('uitkaart').hidden = true; $('telling').textContent = ''; laadTekst('nuuitleg', 'Laden…');
+    leegKeuze(); $('nu').replaceChildren(); $('uit').replaceChildren(); getoond = 0; $('meer').hidden = true; laadTekst('nuuitleg', 'Laden…');
     var l; try { l = (await post({ actie: 'lijst' })).fotos; } catch (e) { $('nuuitleg').textContent = 'Laden lukt niet (' + e.message + ').'; return; }
     l.sort(function (a, b) { return a.op < b.op ? 1 : -1; });
     nu = l.filter(function (f) { return !f.uit; }); uitl = l.filter(function (f) { return f.uit; }).sort(function (a, b) { return a.uit - b.uit; });
-    $('telling').textContent = '(' + nu.length + ')'; $('uittel').textContent = '(' + uitl.length + ')'; $('uitkaart').hidden = !uitl.length;
-    $('nuuitleg').textContent = !nu.length ? 'Nog geen foto\'s.' : 'Tik foto\'s aan om ze niet te tonen of weg te halen. Op je telefoon blijven ze staan.' + (l.some(function (f) { return !f.eigen; }) ? ' Foto\'s met "Drive" kun je alleen in Google Drive zelf weghalen.' : '');
+    $('telling').textContent = nu.length; $('uittel').textContent = uitl.length; $('lijstkeuze').hidden = !nu.length && !uitl.length;
+    overzicht();
     await vakjes(uitl, $('uit')); meer();
   }
-  function meer() { var stuk = nu.slice(getoond, getoond + PER); getoond += stuk.length; $('meer').hidden = getoond >= nu.length; return vakjes(stuk, $('nu')); }
+  // Twee lijsten achter een schakelaar: op de tablet / verborgen
+  var toonUit = false;
+  function overzicht() {
+    $('nu').hidden = toonUit; $('uit').hidden = !toonUit; $('meer').hidden = toonUit || getoond >= nu.length;
+    Array.prototype.forEach.call($('lijstkeuze').children, function (b) { b.classList.toggle('aan', (b.dataset.l === 'uit') === toonUit); });
+    $('nuuitleg').textContent = toonUit ? (uitl.length ? 'Tik een foto aan om hem weer te tonen of te vervangen.' : 'Geen verborgen foto\'s.') :
+      nu.length ? 'Tik foto\'s aan om ze te verbergen of te verwijderen.' + (nu.some(function (f) { return !f.eigen; }) ? ' Foto\'s met "Drive" kun je hier alleen verbergen.' : '') : 'Nog geen foto\'s.';
+  }
+  $('lijstkeuze').onclick = function (e) { var b = e.target.closest('button'); if (!b || bezig) return; toonUit = b.dataset.l === 'uit'; leegKeuze(); overzicht(); };
+  function meer() { var stuk = nu.slice(getoond, getoond + PER); getoond += stuk.length; $('meer').hidden = toonUit || getoond >= nu.length; return vakjes(stuk, $('nu')); }
   async function vakjes(stuk, waar) {
     var vak = {};
     stuk.forEach(function (f) {
@@ -496,7 +525,7 @@
   async function perStuk(ids, o) { for (var i = 0; i < ids.length; i += 50) await post(Object.assign({ ids: ids.slice(i, i + 50) }, o)); }
   $('verberg').onclick = function () { doe(function (ids) { return perStuk(ids, { actie: 'uit', stand: 1 }); }); };
   $('weertonen').onclick = function () { doe(function (ids) { return perStuk(ids, { actie: 'uit', stand: 0 }); }); };
-  $('wegja').onclick = function () { var n = wegKeuze.size; if (confirm((n === 1 ? 'Deze foto' : 'Deze ' + n + ' foto\'s') + ' uit Drive weghalen? Op je telefoon blijft alles staan.')) doe(function (ids) { return perStuk(ids, { actie: 'weg' }); }); };
+  $('wegja').onclick = function () { var n = wegKeuze.size; if (confirm((n === 1 ? 'Deze foto' : 'Deze ' + n + ' foto\'s') + ' van de tablet en uit Drive verwijderen? Op je telefoon blijft alles staan.')) doe(function (ids) { return perStuk(ids, { actie: 'weg' }); }); };
   $('vervang').onclick = function () { this.value = ''; };
   $('vervang').onchange = function () {   // nieuwe foto erbij; de oude blijft in Drive, maar buiten de presentatie
     var b = this.files[0], oud = wegKeuze.values().next().value; if (!b || !oud) return;
