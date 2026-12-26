@@ -82,6 +82,8 @@
   .rij b{display:block;font-size:16px;font-weight:600}
   .rij small{display:block;font-size:13.5px;font-weight:400;color:#6b707b}
   .rij .pijl{width:18px;height:18px;color:#9a9da5;transition:transform .15s}
+  .rij[aria-expanded=true] .pijl{transform:rotate(90deg)}
+  #drive{padding:4px 16px 14px}
   .voet{display:flex;align-items:center;gap:14px;margin:-6px 16px 0 54px;padding:0 0 10px;font-size:13.5px;color:#6b707b;cursor:default}
   .voet button,.voet b{padding:4px 0;background:none;border-radius:0;color:#3158b0;font-size:13.5px;font-weight:600;cursor:pointer}
   .aantal button span{font-weight:400;color:#6b707b}
@@ -99,13 +101,15 @@
       <div class="voet" id="maplinks" hidden><span id="maplijst"></span><button type="button" id="bijwerk">Bijwerken</button><button type="button" id="anderemap" hidden>Andere map</button></div>
       <label class="voet" id="losknop" hidden><span>Deze browser kan geen map openen.</span><b>Kies zelf een stapel</b><input type="file" id="los" accept="image/*" multiple></label>
     </div>
-    <h2>Google Drive</h2>
-    <div class="kaart">
+    <div class="kaart rijen">
+      <button class="rij" id="driverij" type="button" aria-expanded="false" aria-controls="drive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.500a4 4 0 0 1-.5-7.970A5.500 5.500 0 0 1 17.200 9.700 4.400 4.400 0 0 1 17 18.500z"/></svg><span><b>Google Drive</b><small id="drivetekst">Laden…</small></span><svg class="pijl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <div id="drive" hidden>
       <div class="aantal" id="lijstkeuze"><button type="button" data-l="nu" class="aan">Zichtbaar <span id="telling"></span></button><button type="button" data-l="uit">Verborgen <span id="uittel"></span></button></div>
       <p class="klein" id="nuuitleg">Laden…</p>
       <div id="nu"></div>
       <button type="button" id="meer" hidden>Meer laden</button>
       <div id="uit" hidden></div>
+      </div>
     </div>
   </div>
   <label class="vink" id="ligrij" hidden><input type="checkbox" id="ligvk" checked> Voorkeur voor liggende foto's</label>
@@ -312,7 +316,16 @@
   }
   // ---------- Lijst van de cameramap bewaren ----------
   // De map uitlezen duurt op Android minuten. Daarom bewaart de telefoon de lijst (naam, datum, verwijzing); de foto's zelf worden pas na de loting geopend.
-  var cam = null, bewaar = null;
+  // Bij het openen alleen aantal en datum tonen; de lijst zelf (duizenden regels plus de mapverwijzing) pas lezen als je hem gebruikt.
+  var cam = null, camKort = null, bewaar = null;
+  function kortZet(c) { camKort = { gen: c.gen, n: c.lijst.length }; try { localStorage.setItem('fk-cam', JSON.stringify(camKort)); } catch (e) {} }
+  try { camKort = JSON.parse(localStorage.getItem('fk-cam') || 'null'); } catch (e) {}
+  async function camLaad() {
+    if (cam) return true;
+    try { cam = await camDoe(false, function (k) { return k.get('cam'); }); } catch (e) {}
+    if (cam) { kortZet(cam); camTekst(); return true; }
+    camKort = null; try { localStorage.removeItem('fk-cam'); } catch (e) {} camTekst(); return false;
+  }
   function camDb() { return new Promise(function (ok, mis) { var r = indexedDB.open('hwa-camera', 1); r.onupgradeneeded = function () { r.result.createObjectStore('k'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { mis(r.error); }; }); }
   async function camDoe(schrijf, werk) {
     var d = await camDb();
@@ -323,12 +336,14 @@
     if (!f.h) throw new Error('weg'); return f.h.getFile();
   }
   function camTekst() {
-    $('maplinks').hidden = !cam; $('losknop').hidden = !!window.showDirectoryPicker; $('anderemap').hidden = true;
-    $('maptekst').textContent = cam ? 'uit je ' + cam.lijst.length.toLocaleString('nl-NL') + ' foto\'s' : 'Kies eenmalig de map DCIM → Camera';
-    if (cam) $('maplijst').textContent = 'Lijst van ' + new Date(cam.gen).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' });
+    $('maplinks').hidden = !camKort; $('losknop').hidden = !!window.showDirectoryPicker; $('anderemap').hidden = true;
+    $('maptekst').textContent = camKort ? (camKort.n ? 'uit je ' + camKort.n.toLocaleString('nl-NL') + ' foto\'s' : 'uit je cameramap') : 'Kies eenmalig de map DCIM → Camera';
+    if (camKort) $('maplijst').textContent = 'Lijst van ' + new Date(camKort.gen).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' });
   }
   camTekst();
-  camDoe(false, function (k) { return k.get('cam'); }).then(function (c) { if (c && !cam) { cam = c; camTekst(); } }).catch(function () {});
+  if (!camKort) camDoe(false, function (k) { return k.getAllKeys(IDBKeyRange.lowerBound([0]), 1); }).then(function (l) {   // lijst van voor deze versie: alleen kijken of hij er is
+    if (l && l.length && !camKort) { camKort = { gen: l[0][0], n: 0 }; camTekst(); }
+  }).catch(function () {});
   async function magLezen(map) {
     try { return await map.queryPermission({ mode: 'read' }) === 'granted' || await map.requestPermission({ mode: 'read' }) === 'granted'; } catch (e) { return false; }
   }
@@ -345,7 +360,7 @@
     toon();
     try {
       await rij; await camDoe(true, function (k) { k.put(nieuw, 'cam'); k.delete(IDBKeyRange.bound([0], [gen], false, true)); });
-      cam = nieuw; camTekst();
+      cam = nieuw; kortZet(cam); camTekst();
     } catch (e) { console.log('lijst niet bewaard', e.message); }
   }
   async function kiesMap() {
@@ -357,6 +372,7 @@
   }
   async function uitLijst() {
     modus = 'verras'; window.scrollTo(0, 0); status('Lijst openen…', true);
+    if (!await camLaad()) return status('Er is nog geen lijst bewaard. Tik nog een keer om de cameramap te kiezen.');
     if (!await magLezen(cam.map)) return mapMis('Geen toestemming gekregen voor de map. Probeer het nog eens, of kies de map opnieuw met "Andere map".');
     alles = cam.lijst.map(function (x, i) { return { naam: x[0], dag: x[1], nr: i, gen: cam.gen }; });
     for (var p = 0, goed = false; p < 5 && !goed; p++) try { await bestandVan(alles[Math.floor(Math.random() * alles.length)]); goed = true; } catch (e) {}
@@ -372,11 +388,12 @@
   var eerder = 0; try { eerder = Number(localStorage.getItem('fk-aantal2')); } catch (e) {} zetAantal(eerder || 100);
   $('stap').onclick = function (e) { var b = e.target.closest('button'); if (b) zetAantal(AANTAL + Number(b.dataset.d)); };
   function mapMis(t) { $('anderemap').hidden = false; status(t); }   // knop alleen tonen als hij nodig is
-  $('map').onclick = function () { return cam ? uitLijst() : kiesMap(); };
+  $('map').onclick = function () { return camKort ? uitLijst() : kiesMap(); };
   $('anderemap').onclick = kiesMap;
   $('bijwerk').onclick = async function () {
     if (!confirm('Nieuwe foto\'s van je telefoon meenemen? Dit duurt een paar minuten; laat het scherm zolang open.')) return;
     modus = 'verras'; window.scrollTo(0, 0); status('Lijst bijwerken…', true);
+    if (!await camLaad()) return status('Er is nog geen lijst bewaard. Tik op Willekeurige selectie om de cameramap te kiezen.');
     if (!await magLezen(cam.map)) return mapMis('Geen toestemming gekregen voor de map. Kies de map opnieuw met "Andere map".');
     return leesMap(cam.map);
   };
@@ -481,17 +498,20 @@
   }
   function leegKeuze() { wegKeuze.clear(); Array.prototype.forEach.call(document.querySelectorAll('.f.kies'), function (v) { v.classList.remove('kies'); }); wegBalk(); }
   async function laadNu() {
-    leegKeuze(); $('nu').replaceChildren(); $('uit').replaceChildren(); getoond = 0; $('meer').hidden = true; laadTekst('nuuitleg', 'Laden…');
-    var l; try { l = (await post({ actie: 'lijst' })).fotos; } catch (e) { $('nuuitleg').textContent = 'Laden lukt niet (' + e.message + ').'; return; }
+    leegKeuze(); $('nu').replaceChildren(); $('uit').replaceChildren(); getoond = 0; $('meer').hidden = true; uitGeladen = false; laadTekst('nuuitleg', 'Laden…'); laadTekst('drivetekst', 'Laden…');
+    var l; try { l = (await post({ actie: 'lijst' })).fotos; } catch (e) { $('nuuitleg').textContent = $('drivetekst').textContent = 'Laden lukt niet (' + e.message + ').'; return; }
     l.sort(function (a, b) { return a.op < b.op ? 1 : -1; });
     nu = l.filter(function (f) { return !f.uit; }); uitl = l.filter(function (f) { return f.uit; }).sort(function (a, b) { return a.uit - b.uit; });
     $('telling').textContent = nu.length; $('uittel').textContent = uitl.length; $('lijstkeuze').hidden = !nu.length && !uitl.length;
+    $('drivetekst').textContent = nu.length + ' zichtbaar, ' + uitl.length + ' verborgen';
     overzicht();
-    await vakjes(uitl, $('uit')); meer();
   }
   // Twee lijsten achter een schakelaar: op de tablet / verborgen
-  var toonUit = false;
+  // De kleine voorbeelden worden pas opgehaald als je Google Drive openklapt
+  var toonUit = false, uitGeladen = false;
+  $('driverij').onclick = function () { if (bezig) return; var op = $('drive').hidden; $('drive').hidden = !op; this.setAttribute('aria-expanded', op); if (op) overzicht(); else leegKeuze(); };
   function overzicht() {
+    if (!$('drive').hidden) { if (toonUit) { if (!uitGeladen) { uitGeladen = true; vakjes(uitl, $('uit')); } } else if (!getoond && nu.length) meer(); }
     $('nu').hidden = toonUit; $('uit').hidden = !toonUit; $('meer').hidden = toonUit || getoond >= nu.length;
     Array.prototype.forEach.call($('lijstkeuze').children, function (b) { b.classList.toggle('aan', (b.dataset.l === 'uit') === toonUit); });
     $('nuuitleg').textContent = toonUit ? (uitl.length ? 'Tik een foto aan om hem weer te tonen of te vervangen.' : 'Geen verborgen foto\'s.') :
