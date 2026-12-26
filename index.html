@@ -27,7 +27,8 @@
     #fotoWacht{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;background:rgba(30,30,28,.35);pointer-events:none}
     #fotoWacht i{width:52px;height:52px;border-radius:50%;border:5px solid #dde3f0;border-top-color:#3d6fd6;animation:wachtDraai .9s linear infinite}
     @keyframes wachtDraai{to{transform:rotate(360deg)}}
-    @media (max-width:700px){#iSaver{display:none!important}}   /* telefoon heeft geen screensaver */
+    #iTelefoon{display:none}
+    @media (max-width:700px){#iGroot{display:none}#iTelefoon{display:block}}   /* telefoon heeft geen screensaver */
     /* Zakelijke foto's uit een lokale map (alleen laptop, Chrome/Edge). Alleen beeld: klikken gaat door naar de app. */
     #fotoLaag{position:fixed;inset:0;z-index:1000;background:#111;pointer-events:none;display:none;font-family:'Nunito','Segoe UI',sans-serif}
     #fotoLaag.aan{display:block}
@@ -90,16 +91,22 @@
   <div id="instPaneel">
     <div class="ikop"><b>Instellingen</b><button id="iSluit" type="button" aria-label="Sluiten">✕</button></div>
     <button id="iFotos" type="button" class="ibreed">Foto's beheren</button>
-    <button id="iSaver" type="button" class="ibreed">Screensaver nu starten</button>
-    <div class="ititel" id="iMapTitel">Screensaver-foto's (map op deze computer)</div>
-    <div id="iStatus"></div>
-    <div class="irij"><button id="iKies" type="button"></button><button id="iActiveer" type="button" style="display:none">Toestemming geven</button><button id="iLos" type="button" style="display:none">Loskoppelen</button></div>
-    <div class="imeld" id="iMeld"></div>
-    <div class="iveld"><label for="iKlok">Klok</label><select id="iKlok"><option value="digitaal">Digitaal (cijfers)</option><option value="analoog">Analoog (wijzers)</option></select></div>
-    <div class="iveld"><label for="iWeergave">Weergave</label><select id="iWeergave"><option value="rand">Hele foto, rand vervaagd</option><option value="vul">Scherm vullen (bijsnijden)</option></select></div>
-    <div class="iveld"><label for="iVol">Schermvullend</label><select id="iVol"><option value="aan">Aan</option><option value="uit">Uit</option></select></div>
-    <div class="iveld"><label for="iSec">Foto wisselt elke</label><select id="iSec"><option value="10">10 seconden</option><option value="15">15 seconden</option><option value="30">30 seconden</option><option value="60">1 minuut</option><option value="300">5 minuten</option><option value="900">15 minuten</option></select></div>
-    <div class="iklein" id="iUitleg">De map op deze computer wordt gebruikt als je op de tab Werk zit. Op de andere tabs, of als de map niet bereikbaar is, zie je de foto's uit Google Drive.</div>
+    <div class="iklein" id="iTelefoon">Kies welke foto's op de tablet te zien zijn.</div>
+    <div id="iGroot">
+      <button id="iSaver" type="button" class="ibreed">Start screensaver</button>
+      <div class="ititel">Screensaver</div>
+      <div class="iveld"><label for="iKlok">Klok</label><select id="iKlok"><option value="digitaal">Digitaal (cijfers)</option><option value="analoog">Analoog (wijzers)</option></select></div>
+      <div class="iveld"><label for="iWeergave">Foto</label><select id="iWeergave"><option value="rand">Hele foto tonen, randen vervagen</option><option value="vul">Bijsnijden</option></select></div>
+      <div class="iveld"><label for="iSec">Volgende foto na</label><select id="iSec"><option value="10">10 seconden</option><option value="15">15 seconden</option><option value="30">30 seconden</option><option value="60">1 minuut</option><option value="300">5 minuten</option><option value="900">15 minuten</option></select></div>
+      <div class="iveld"><label for="iVol">Schermvullend</label><select id="iVol"><option value="aan">Aan</option><option value="uit">Uit</option></select></div>
+      <div id="iWerkmap">
+        <div class="ititel">Foto's voor het werk</div>
+        <div id="iStatus"></div>
+        <div class="irij"><button id="iKies" type="button"></button><button id="iActiveer" type="button" style="display:none">Toestemming geven</button><button id="iLos" type="button" style="display:none">Map niet meer gebruiken</button></div>
+        <div class="imeld" id="iMeld"></div>
+        <div class="iklein">Begint de screensaver op de tab Werk, dan zie je foto's uit deze map. Op de andere tabs zie je de foto's van de tablet.</div>
+      </div>
+    </div>
   </div>
   <script>
     // Banner wegschuiven: zet ?balk=48 achter de link van deze pagina (wordt op dit apparaat onthouden). ?balk=0 zet het terug.
@@ -157,7 +164,7 @@
     // Eenmalig de map kiezen met de knop rechtsonder; Chrome onthoudt de keuze. Is de map er niet (thuis), dan blijft de gewone screensaver.
     (function () {
       var kanMap = !!window.showDirectoryPicker;   // zonder mapkeuze (bijv. kioskbrowser) blijven tandwiel, klok en foto's gewoon werken
-      if (!kanMap) ['iStatus', 'iKies', 'iMapTitel', 'iUitleg'].forEach(function (id) { document.getElementById(id).style.display = 'none'; });
+      if (!kanMap || /Android/i.test(navigator.userAgent)) document.getElementById('iWerkmap').style.display = 'none';   // werkmap alleen op de laptop
       var laag = document.getElementById('fotoLaag'), wiel = document.getElementById('tandwiel'), paneel = document.getElementById('instPaneel');
       var handle = null, mag = false, lijst = [], pos = 0, laagNr = 0, urls = [null, null], tFoto = 0, tKlok = 0, fouten = 0, wantsAan = false, appSec = 15;
       function opg(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
@@ -178,9 +185,9 @@
         wiel.style.display = eigen ? 'none' : 'block';
         if (appBron) try { appBron.postMessage({ hwa: 'wiel', aan: true, let: !!handle && !mag }, '*'); } catch (x) {}
         wiel.classList.toggle('let', !!handle && !mag);
-        $i('iKies').textContent = handle ? 'Andere map kiezen…' : 'Map kiezen…';
+        $i('iKies').textContent = handle ? 'Andere map' : 'Kies map';
         toon($i('iActiveer'), !!handle && !mag); toon($i('iLos'), !!handle);
-        if (!handle) { $i('iStatus').textContent = 'Geen map gekoppeld.'; return; }
+        if (!handle) { $i('iStatus').textContent = 'Nog geen map gekozen.'; return; }
         if (!mag) { $i('iStatus').textContent = 'Map: ' + handle.name + ' — toestemming nodig.'; return; }
         $i('iStatus').textContent = 'Map: ' + handle.name + ' — foto\'s tellen…';
         scan(handle, 0, []).then(function (l) {
