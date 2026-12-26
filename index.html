@@ -86,7 +86,7 @@
   <button id="tandwiel" type="button" title="Instellingen" aria-label="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <div id="instPaneel">
     <div class="ikop"><b>Instellingen</b><button id="iSluit" type="button" aria-label="Sluiten">✕</button></div>
-    <button id="iFotos" type="button" class="ibreed">Foto's op de tablet…</button>
+    <button id="iFotos" type="button" class="ibreed">Foto's beheren</button>
     <button id="iSaver" type="button" class="ibreed">Screensaver nu starten</button>
     <div class="ititel" id="iMapTitel">Screensaver-foto's (map op deze computer)</div>
     <div id="iStatus"></div>
@@ -321,7 +321,7 @@
       function toonFotos(d) {
         if (document.getElementById('fotoScherm')) return;
         window.hwaFotos = { code: d.code, wie: d.wie, sluit: function () { history.back(); }, anders: function () { try { appBron.postMessage({ hwa: 'fotosAnders' }, '*'); } catch (x) {} } };
-        var f = document.createElement('iframe'); f.id = 'fotoScherm'; f.title = "Foto's op de tablet"; f.src = 'fotokiezer.html'; document.body.appendChild(f);
+        var f = document.createElement('iframe'); f.id = 'fotoScherm'; f.title = "Foto's beheren"; f.src = 'fotokiezer.html'; document.body.appendChild(f);
         history.pushState({ fotos: 1 }, '');   // terugknop van de telefoon sluit alleen dit scherm
       }
       window.addEventListener('popstate', function () {

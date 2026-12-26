@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Foto's op de tablet</title>
+<title>Foto's beheren</title>
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:#f6f5f2;color:#1f2330;font:16px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:20px 14px 100px;max-width:900px;margin:0 auto}
@@ -62,7 +62,7 @@
 </style>
 </head>
 <body>
-  <header><h1>Foto's op de tablet</h1><button id="terug" type="button" aria-label="Terug" title="Terug">✕</button></header>
+  <header><h1>Foto's beheren</h1><button id="terug" type="button" aria-label="Terug" title="Terug">✕</button></header>
   <div id="thuis">
     <div class="kaart">
       <b>Zelf kiezen</b>
@@ -295,7 +295,7 @@
     modus = 'verras'; window.scrollTo(0, 0);
     if (!window.showDirectoryPicker) return status('Deze browser kan geen map openen. Gebruik Chrome, of kies uit de galerij.');
     status('Wachten op de map…', true);
-    var map; try { map = await window.showDirectoryPicker({ id: 'fotokiezer', mode: 'read', startIn: 'pictures' }); } catch (e) { status(''); if (e.name !== 'AbortError') status('Map openen lukt niet: ' + e.message); return; }
+    var map; try { map = await window.showDirectoryPicker({ id: 'fotokiezer', mode: 'read', startIn: 'pictures' }); } catch (e) { status(e.name === 'AbortError' ? 'Geen map gekregen van de telefoon. Kies anders een stapel uit de galerij, daar is geen toestemming voor nodig.' : 'Map openen lukt niet: ' + e.message); return; }
     alles = []; $('thuis').hidden = true; status('Map "' + map.name + '" wordt gelezen…', true); await new Promise(function (r) { setTimeout(r, 60); }); var t = Date.now();
     try { await lees(map, 0); } catch (e) { $('thuis').hidden = false; return status('Lezen gestopt na ' + alles.length + ' foto\'s: ' + e.message); }
     if (!alles.length) { $('thuis').hidden = false; return status('Geen foto\'s gevonden in "' + map.name + '".'); }
