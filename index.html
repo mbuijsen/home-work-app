@@ -24,6 +24,9 @@
     #bovenrand{position:fixed;left:0;right:0;top:0;height:0;background:#000;z-index:900;pointer-events:none;display:none}
     html.donker #bovenrand{display:block}
     #iSaver{margin-top:8px}
+    #fotoWacht{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;background:rgba(30,30,28,.35);pointer-events:none}
+    #fotoWacht i{width:52px;height:52px;border-radius:50%;border:5px solid #dde3f0;border-top-color:#3d6fd6;animation:wachtDraai .9s linear infinite}
+    @keyframes wachtDraai{to{transform:rotate(360deg)}}
     @media (max-width:700px){#iSaver{display:none!important}}   /* telefoon heeft geen screensaver */
     /* Zakelijke foto's uit een lokale map (alleen laptop, Chrome/Edge). Alleen beeld: klikken gaat door naar de app. */
     #fotoLaag{position:fixed;inset:0;z-index:1000;background:#111;pointer-events:none;display:none;font-family:'Nunito','Segoe UI',sans-serif}
@@ -315,13 +318,17 @@
       }
       // ---------- Foto's op de tablet (eigen scherm over de app heen) ----------
       var wachtFotos = false, straksHerladen = false, donker = {};
+      function fotoWacht(aan) {   // draaiend wachtteken tot het fotoscherm er staat
+        var w = document.getElementById('fotoWacht'); if (!aan) { if (w) w.remove(); return; }
+        if (!w) { w = document.createElement('div'); w.id = 'fotoWacht'; w.appendChild(document.createElement('i')); document.body.appendChild(w); }
+      }
       function vraagFotos() {   // de app geeft de inlogcode pas als hij klaar is met laden: dus even herhalen
-        wachtFotos = true; var n = 0, t = setInterval(function () { if (!wachtFotos || ++n > 30) { wachtFotos = false; clearInterval(t); return; } try { if (appBron) appBron.postMessage({ hwa: 'vraagCode' }, '*'); } catch (x) {} }, 700);
+        wachtFotos = true; fotoWacht(true); var n = 0, t = setInterval(function () { if (!wachtFotos || ++n > 30) { if (wachtFotos) fotoWacht(false); wachtFotos = false; clearInterval(t); return; } try { if (appBron) appBron.postMessage({ hwa: 'vraagCode' }, '*'); } catch (x) {} }, 700);
       }
       function toonFotos(d) {
         if (document.getElementById('fotoScherm')) return;
         window.hwaFotos = { code: d.code, wie: d.wie, sluit: function () { history.back(); }, anders: function () { try { appBron.postMessage({ hwa: 'fotosAnders' }, '*'); } catch (x) {} } };
-        var f = document.createElement('iframe'); f.id = 'fotoScherm'; f.title = "Foto's beheren"; f.src = 'fotokiezer.html'; document.body.appendChild(f);
+        var f = document.createElement('iframe'); f.id = 'fotoScherm'; f.title = "Foto's beheren"; f.src = 'fotokiezer.html'; f.onload = function () { fotoWacht(false); }; document.body.appendChild(f);
         history.pushState({ fotos: 1 }, '');   // terugknop van de telefoon sluit alleen dit scherm
       }
       window.addEventListener('popstate', function () {
