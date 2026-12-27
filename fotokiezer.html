@@ -40,28 +40,20 @@
   .ster svg{width:22px;height:22px;display:block;margin:auto;filter:drop-shadow(0 0 3px rgba(0,0,0,.6))}
   .ico{width:20px;height:20px;flex:none;color:#4a4f5a}
   .ico.rood1{color:#d9485f}
-  .groep{margin-bottom:14px}
-  .gkop{display:flex;align-items:center;gap:8px;min-height:36px}
-  .gkop b{font-weight:600}
-  .gkop em{font-style:normal;color:#6b707b;flex:1}
-  .gkop button{padding:8px 0 8px 12px;background:none;color:#3158b0;font-size:14px}
-  .wissel:last-child,.groep:last-child{margin-bottom:0}
   .kop{display:flex;align-items:center;gap:6px;min-height:46px;margin-bottom:6px}
+  .kop{position:sticky;top:0;z-index:3;background:#fff}   /* lange lijst: Minder en de knop blijven in beeld */
+  .kop .ico{width:21px;height:21px}
+  .streep{height:1px;background:#e2ded5;margin:12px 0}
   .kop b{flex:1;font-size:16px;font-weight:600}
   .kop b em{font-style:normal;font-weight:400;color:#6b707b;margin-left:6px}
   .actie{flex:none;width:46px;height:46px;padding:11px;border-radius:50%;background:#dde3f0;color:#1f2330;cursor:pointer;display:block}
   .actie svg{width:24px;height:24px;display:block}
   .kop .alles{padding:8px 6px;background:none;color:#3158b0;font-size:14px}
-  .wissel{background:#f7f3ea;border:1px dashed #d8cdb4;border-radius:12px;padding:10px;margin:0 -4px 14px}
-  .wissel .groep:last-child{margin-bottom:0}
-  .wissel > p{display:flex;align-items:center;gap:7px;margin:0 0 4px;font-size:13.5px;color:#7a6a45}
-  .wissel > p .ico{width:17px;height:17px;color:#a38c55}
   .duimen{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
   @media (min-width:640px){.duimen{grid-template-columns:repeat(8,1fr)}}
   .duimen .f img{width:100%;height:100%;object-fit:cover;display:block}
   .duimen .f.grijs img{filter:grayscale(1);opacity:.45}
   .duimen .f.kies{box-shadow:0 0 0 3px #3d6fd6}
-  .duimen + .meerknop{width:100%;margin-top:8px;padding:10px;font-size:14px}
   .leeg{margin:0;font-size:14px;color:#6b707b}
   #wegbalk .ico{vertical-align:-4px;margin-right:5px}
   .rijtje{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #efece5}
@@ -88,10 +80,6 @@
   .vink input{width:20px;height:20px;accent-color:#3d6fd6}
   header h1{font-size:20px}
   h2{font-size:14px;font-weight:600;color:#6b707b;margin:18px 4px 8px}
-  .stap{display:flex;align-items:center;flex:none;padding-right:6px}
-  .stap button{width:36px;height:48px;padding:0;background:none;color:#8a8f99;font-size:22px;font-weight:500}
-  .stap button:disabled{opacity:.35}
-  .stap output{min-width:30px;text-align:center;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
   .voet{display:flex;align-items:center;gap:14px;margin:0 4px 12px;font-size:14px;color:#6b707b}
   .aantal button span{font-weight:400;color:#6b707b}
   [hidden]{display:none !important}
@@ -104,7 +92,6 @@
     <div class="aantal" id="wietabs" hidden></div>
     <div id="groepen"></div>
     <div hidden>
-      <div class="stap" id="stap" role="group" aria-label="Aantal foto's"><button type="button" data-d="-10" aria-label="10 minder">−</button><output id="aantal">100</output><button type="button" data-d="10" aria-label="10 meer">+</button></div>
       <button class="actie" id="map" type="button" aria-label="Nieuwe willekeurige selectie" title="Nieuwe willekeurige selectie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3c5 0 5 10 10 10h3M17.500 14.500L20 17l-2.500 2.500M4 17h3c1.700 0 2.800-1.200 3.700-2.700M13.300 9.700C14.200 8.200 15.300 7 17 7h3M17.500 4.500L20 7l-2.500 2.500"/></svg></button>
       <label class="actie" id="erbij" title="Foto's toevoegen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><input type="file" id="eigen" accept="image/*" multiple aria-label="Foto's toevoegen"></label>
       <input type="file" id="los" accept="image/*" multiple>
@@ -300,7 +287,7 @@
       if (!lijstEr) { status('Bewaarde foto\'s ophalen…', true); await lijstBelofte; if (mijn !== ronde) return; }
       harten = mijnFotos('hart'); var hd = {}; harten.forEach(function (f) { var d = datumUit(f.naam); if (d) hd[d] = 1; });
       alles = alles.filter(function (f) { return !f.dag || !hd[f.dag]; });   // van die dag staat er al een bewaarde foto
-      if (AANTAL - harten.length < 1) { var hn = harten.length; thuis(); return status('Je hebt al ' + hn + ' bewaarde foto\'s. Zet het aantal hoger, of haal ergens een hartje weg.'); }
+      if (AANTAL - harten.length < 1) { var hn = harten.length; thuis(); return status('Je hebt al ' + hn + ' bewaarde foto\'s. Haal ergens een hartje weg om plek te maken voor nieuwe.'); }
     }
     gewisseld = false; weg = new Set(); laadt = true;
     var blijft = alles.filter(isVast), op = modus;
@@ -392,14 +379,6 @@
     if (!goed) { alles = []; return mapMis('De bewaarde lijst werkt niet meer. Kies de cameramap opnieuw.'); }
     toon();
   }
-  // Aantal per tien, 10 t/m 200, onthouden per telefoon
-  function zetAantal(n) {
-    AANTAL = Math.max(10, Math.min(200, n)); $('aantal').textContent = AANTAL;
-    var k = $('stap').querySelectorAll('button'); k[0].disabled = AANTAL <= 10; k[1].disabled = AANTAL >= 200;
-    try { localStorage.setItem('fk-aantal2', AANTAL); } catch (e) {}
-  }
-  var eerder = 0; try { eerder = Number(localStorage.getItem('fk-aantal2')); } catch (e) {} zetAantal(eerder || 100);
-  $('stap').onclick = function (e) { var b = e.target.closest('button'); if (b) zetAantal(AANTAL + Number(b.dataset.d)); };
   function mapMis(t) { $('mapanders').hidden = false; status(t); }   // knop alleen tonen als hij nodig is
   $('map').onclick = function () { $('mapanders').hidden = true; if (!window.showDirectoryPicker) return $('los').click();
     if (!camKort && !confirm('Kies zo meteen eenmalig de map DCIM → Camera. Het lezen duurt een paar minuten; laat het scherm zolang open.')) return;
@@ -512,8 +491,8 @@
   };
 
   // ---------- Google Drive: per persoon, in groepen ----------
-  var KNOP = { stap: $('stap'), map: $('map'), erbij: $('erbij') };   // vast houden: ze verhuizen mee als het overzicht opnieuw wordt opgebouwd
-  var laadMis = '', fotosL = [], lijstEr = false, lijstBelofte = null, wieNu = '', grens = {}, duim = {}, vakVan = {}, vraagt = {}, wegKeuze = new Map(), PER = 24;
+  var KNOP = { map: $('map'), erbij: $('erbij') };   // vast houden: ze verhuizen mee als het overzicht opnieuw wordt opgebouwd
+  var laadMis = '', fotosL = [], lijstEr = false, lijstBelofte = null, wieNu = '', grens = {}, duim = {}, vakVan = {}, vraagt = {}, wegKeuze = new Map();
   function groepVan(f) { return !f.eigen || f.soort === 'los' ? 'los' : f.uit ? 'uit' : f.hart ? 'hart' : 'nu'; }
   function vanWie(w) { return fotosL.filter(function (f) { return (f.eigen ? f.wie : 'Overig') === w; }); }
   function mijnFotos(g) { return vanWie(APP.wie).filter(function (f) { return groepVan(f) === g; }); }
@@ -541,33 +520,33 @@
     if (namen.indexOf(wieNu) < 0) wieNu = APP.wie;
     $('wietabs').hidden = namen.length < 2;
     $('wietabs').replaceChildren.apply($('wietabs'), namen.map(function (n) { var b = el('button', n === wieNu ? 'aan' : ''); b.type = 'button'; b.textContent = n; b.onclick = function () { if (bezig || n === wieNu) return; wieNu = n; leegKeuze(); driveToon(); }; return b; }));
-    vakVan = {}; var g = { hart: [], nu: [], uit: [], los: [] }; vanWie(wieNu).forEach(function (f) { g[groepVan(f)].push(f); });
-    g.los.sort(function (a, b) { return (a.uit ? 1 : 0) - (b.uit ? 1 : 0); });
+    vakVan = {}; if (kijker) kijker.disconnect(); var g = { hart: [], nu: [], uit: [], los: [] }; vanWie(wieNu).forEach(function (f) { g[groepVan(f)].push(f); });
+    var open = function (f) { return !f.uit; }, dicht = function (f) { return f.uit; };
     var uit = [], mijn = wieNu === APP.wie, wacht = function () { var p = el('p', 'leeg'); if (laadMis) p.textContent = laadMis; else { p.appendChild(el('i', 'draai mini')); p.appendChild(document.createTextNode('Laden…')); } return p; };
-    if (wieNu !== 'Overig') {   // toevoegen en husselen kan alleen bij je eigen foto's
-      var w = el('div', 'kaart blok', '<div class="kop"><b>Willekeurig</b></div>'); if (mijn) w.firstChild.append(KNOP.stap, KNOP.map);
-      if (leeg) w.appendChild(wacht()); else {
-        w.appendChild(groep('hart', 'hart', 'Bewaard', g.hart, 'Tik een foto aan en kies Bewaren om hem te houden.'));
-        var x = el('div', 'wissel', '<p>' + ico('hussel') + 'Vervangen bij een nieuwe selectie</p>'); x.appendChild(groep('nu', 'oog', 'Zichtbaar', g.nu, 'Nog geen willekeurige foto\'s.')); if (g.uit.length) x.appendChild(groep('uit', 'dicht', 'Verborgen', g.uit)); w.appendChild(x);
-      }
-      uit.push(w);
+    if (leeg) uit.push(kaart('', '', 'Willekeurig', [], [], wacht()));
+    else {   // toevoegen en husselen kan alleen bij je eigen foto's
+      if (wieNu !== 'Overig') uit.push(kaart('hart', 'hart', 'Bewaard', g.hart, [], 'Tik een foto aan en kies Bewaren. Dan blijft hij bij een nieuwe selectie.'), kaart('nu', '', 'Willekeurig', g.nu, g.uit, mijn ? 'Tik op het husselteken voor 100 willekeurige foto\'s.' : 'Nog geen foto\'s.', mijn ? KNOP.map : null));
+      uit.push(kaart('los', '', wieNu === 'Overig' ? 'Zelf in Drive gezet' : 'Handmatig', g.los.filter(open), g.los.filter(dicht), mijn ? 'Tik op de plus om foto\'s toe te voegen.' : 'Nog geen foto\'s.', mijn ? KNOP.erbij : null));
     }
-    var h = el('div', 'kaart blok'); h.appendChild(leeg ? wacht() : groep('los', '', wieNu === 'Overig' ? 'Zelf in Drive gezet' : 'Handmatig', g.los, 'Nog geen foto\'s.', mijn ? KNOP.erbij : null));
-    if (leeg) h.insertBefore(el('div', 'kop', '<b>Handmatig</b>'), h.firstChild);
-    uit.push(h);
     $('groepen').replaceChildren.apply($('groepen'), uit);
     haalDuimen();
   }
-  function groep(sleutel, icoon, naam, l, leeg, knop) {   // zonder icoon = kopregel van een kaart
-    var d = el('div', icoon ? 'groep' : ''), k = icoon ? el('div', 'gkop', ico(icoon) + '<b>' + naam + '</b><em>' + l.length + '</em>') : el('div', 'kop', '<b>' + naam + '<em>' + l.length + '</em></b>'), r = el('div', 'duimen'), klein = window.innerWidth >= 640 ? 8 : 4, n = Math.min(l.length, grens[sleutel] || klein);
-    d.appendChild(k); if (knop) k.appendChild(knop); if (!l.length) { if (leeg) { var p = el('p', 'leeg'); p.textContent = leeg; d.appendChild(p); } return d; }
-    if (l.length > klein) { var b = el('button'); b.type = 'button'; b.textContent = grens[sleutel] ? 'Minder' : 'Toon alle'; b.onclick = function () { grens[sleutel] = grens[sleutel] ? 0 : PER; driveToon(); }; if (!icoon) b.className = 'alles'; k.insertBefore(b, knop || null); }
-    l.slice(0, n).forEach(function (f) { r.appendChild(vakje(f)); }); d.appendChild(r);
-    if (grens[sleutel] && n < l.length) { var m = el('button', 'meerknop'); m.type = 'button'; m.textContent = 'Meer laden (nog ' + (l.length - n) + ')'; m.onclick = function () { grens[sleutel] += PER; driveToon(); }; d.appendChild(m); }
+  // Een kaart: kopregel met knop, de foto's, en onder een lijntje de verborgen foto's in grijs
+  function kaart(sleutel, icoon, naam, l, grijs, leeg, knop) {
+    var d = el('div', 'kaart blok'), k = el('div', 'kop', (icoon ? ico(icoon) : '') + '<b>' + naam + (l.length ? '<em>' + l.length + '</em>' : '') + '</b>'), rij = window.innerWidth >= 640 ? 8 : 4, n = sleutel === 'nu' ? 2 * rij : rij, alles = !!grens[sleutel];
+    d.appendChild(k);
+    if (l.length > n || grijs.length > rij) { var b = el('button', 'alles'); b.type = 'button'; b.textContent = alles ? 'Minder' : 'Toon alle'; b.onclick = function () { grens[sleutel] = !alles; driveToon(); if (alles) d2zicht(sleutel); }; k.appendChild(b); }
+    if (knop) k.appendChild(knop); d.dataset.groep = sleutel;
+    if (!l.length && leeg) { if (typeof leeg === 'string') { var p = el('p', 'leeg'); p.textContent = leeg; leeg = p; } d.appendChild(leeg); }
+    [l.slice(0, alles ? l.length : n), grijs.slice(0, alles ? grijs.length : rij)].forEach(function (stuk, i) {
+      if (!stuk.length) return; if (i) d.appendChild(el('div', 'streep'));
+      var r = el('div', 'duimen'); stuk.forEach(function (f) { r.appendChild(vakje(f)); }); d.appendChild(r);
+    });
     return d;
   }
+  function d2zicht(sleutel) { var d = document.querySelector('[data-groep="' + sleutel + '"]'); if (d && d.getBoundingClientRect().top < 0) d.scrollIntoView({ block: 'start' }); }
   function vakje(f) {
-    var v = el('div', 'f' + (f.uit ? ' grijs' : '') + (wegKeuze.has(f.id) ? ' kies' : '')); vakVan[f.id] = v; zetDuim(f.id);
+    var v = el('div', 'f' + (f.uit ? ' grijs' : '') + (wegKeuze.has(f.id) ? ' kies' : '')); vakVan[f.id] = v; v.dataset.id = f.id; zetDuim(f.id);
     if (f.uit === 2) { var s = el('span'); s.textContent = 'Vervangen'; v.appendChild(s); }
     v.onclick = function () {
       if (bezig) return;
@@ -577,8 +556,18 @@
     return v;
   }
   function zetDuim(id) { var v = vakVan[id]; if (!v || duim[id] === undefined || v.classList.contains('er')) return; v.classList.add('er'); if (duim[id]) { var m = new Image(); m.src = duim[id]; m.alt = ''; v.insertBefore(m, v.firstChild); } }
-  function haalDuimen() {
-    var ids = Object.keys(vakVan).filter(function (id) { return duim[id] === undefined && !vraagt[id]; });
+  var kijker = null, wachtrij = [], wachtTik = 0;
+  function haalDuimen() {   // alle vakjes staan er meteen; het plaatje wordt geladen zodra het vakje (bijna) in beeld komt
+    var nodig = Object.keys(vakVan).filter(function (id) { return duim[id] === undefined; });
+    if (!window.IntersectionObserver) return haalStuk(nodig);
+    kijker = new IntersectionObserver(function (l) {
+      l.forEach(function (e) { if (e.isIntersecting) { kijker.unobserve(e.target); wachtrij.push(e.target.dataset.id); } });
+      clearTimeout(wachtTik); wachtTik = setTimeout(function () { var w = wachtrij; wachtrij = []; haalStuk(w); }, 80);
+    }, { rootMargin: '500px 0px' });
+    nodig.forEach(function (id) { kijker.observe(vakVan[id]); });
+  }
+  function haalStuk(ids) {
+    ids = ids.filter(function (id) { return duim[id] === undefined && !vraagt[id]; });
     for (var i = 0; i < ids.length; i += 12) (function (stuk) {
       stuk.forEach(function (id) { vraagt[id] = 1; });
       post({ actie: 'duimen', ids: stuk }).then(function (r) { stuk.forEach(function (id) { duim[id] = r.duimen[id] || ''; zetDuim(id); }); }, function () { stuk.forEach(function (id) { if (vakVan[id]) vakVan[id].classList.add('er'); }); })
