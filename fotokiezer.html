@@ -43,6 +43,16 @@
   .kop{display:flex;align-items:center;gap:6px;min-height:46px;margin-bottom:6px}
   .kop{position:sticky;top:0;z-index:3;background:#fff}   /* lange lijst: Minder en de knop blijven in beeld */
   .kop .ico{width:21px;height:21px}
+  #schud{padding:0;width:50px;height:46px}
+  #schud svg{width:24px;height:24px;display:block;margin:auto}
+  .f{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+  .f img{pointer-events:none}
+  #groot{position:fixed;inset:0;z-index:40;background:#000;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+  #groot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+  #groot img.wazig{filter:blur(8px);opacity:.6}
+  #groot p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:40px 18px 22px;text-align:center;color:#fff;font-size:15px;background:linear-gradient(transparent,rgba(0,0,0,.6));pointer-events:none}
+  #groot button{position:absolute;top:16px;right:14px;width:46px;height:46px;padding:0;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:18px}
+  #groot .draai{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px}
   .streep{height:1px;background:#e2ded5;margin:12px 0}
   .kop b{flex:1;font-size:16px;font-weight:600}
   .kop b em{font-style:normal;font-weight:400;color:#6b707b;margin-left:6px}
@@ -101,7 +111,7 @@
   <div class="voet" id="maplinks" hidden><span id="maplijst"></span><button type="button" id="bijwerk">Bijwerken</button></div>
   <div class="voet" id="mapanders" hidden><button type="button" id="anderemap">Andere map kiezen</button></div>
   <div id="raster"></div>
-  <div class="balk" id="balk" hidden><span class="klein" id="info"></span><span class="kn"><button id="schud" type="button">Schudden</button><button id="zet" class="blauw" type="button">Zet op de tablet</button></span></div>
+  <div class="balk" id="balk" hidden><span class="klein" id="info"></span><span class="kn"><button id="schud" type="button" aria-label="Opnieuw husselen" title="Opnieuw husselen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3c5 0 5 10 10 10h3M17.500 14.500L20 17l-2.500 2.500M4 17h3c1.700 0 2.800-1.200 3.700-2.700M13.300 9.700C14.200 8.200 15.300 7 17 7h3M17.500 4.500L20 7l-2.500 2.500"/></svg></button><button id="zet" class="blauw" type="button">Zet op de tablet</button></span></div>
   <div class="balk" id="wegbalk" hidden><span class="klein" id="weginfo"></span><button id="wegniet" type="button" aria-label="Annuleren" title="Annuleren">✕</button><span class="kn"><button id="wegja" type="button">Verwijderen</button><button id="verberg" type="button">Verbergen</button><button id="weertonen" type="button">Weer tonen</button><button id="hartaan" class="blauw" type="button"></button><label class="alsknop blauw" id="vervangknop">Vervangen<input type="file" id="vervang" accept="image/*"></label></span></div>
   <form id="laag" hidden><div class="kaart venster">
     <b id="laagtitel">Op de tablet zetten</b>
@@ -150,7 +160,7 @@
     if (laadt) return;
     if (modus === 'los') return status('Tik op ✕ bij een foto die je toch niet wilt toevoegen.');
     var lig = gekozen.filter(function (f) { return f.staand === false; }).length, st = gekozen.filter(isVast).length;
-    status('Tik op een foto voor een andere uit dezelfde maand. Met een hartje bewaar je hem, ook bij een volgende selectie.' + (st ? ' ' + st + ' met hartje.' : '') + ($('ligvk').checked ? ' ' + lig + ' van de ' + gekozen.length + ' liggend.' : ''));
+    status('Tik op een foto om hem te wisselen.');
   }
   var laadt = false;
   var SERVER = 'https://script.google.com/macros/s/AKfycbwCWhS_-4BLOKbHmw8MvrzVvuwdVojvb_JmLibv_TCefMbfkV6_eInpqjt1P313oWxFJA/exec';
@@ -544,6 +554,51 @@
     });
     return d;
   }
+  // ---------- Foto ingedrukt houden: groot bekijken, vegen naar de volgende ----------
+  var gLijst = [], gPos = 0, gFoto = {}, houdT = 0, houdXY = null, geenKlik = false;
+  function grootBron(f) {   // foto van Drive, of nog op de telefoon (tijdens het husselen)
+    var k = f.id || naamVan(f); if (gFoto[k]) return gFoto[k];
+    var sl = Object.keys(gFoto); if (sl.length > 9) { var oud = sl[0], b = gFoto[oud]; delete gFoto[oud]; b.then(function (u) { if (u.indexOf('blob:') === 0) URL.revokeObjectURL(u); }, function () {}); }
+    var bel = gFoto[k] = f.id ? post({ actie: 'groot', id: f.id }).then(function (r) { return r.foto; }) : Promise.resolve(f.bestand || bestandVan(f)).then(function (b) { return URL.createObjectURL(b); });
+    bel.catch(function () { delete gFoto[k]; }); return bel;
+  }
+  function grootToon() {
+    var g = $('groot'), f = gLijst[gPos], m = g.querySelector('img'), d = datumUit(f.naam || '') || f.dag, mijn = g._nr = (g._nr || 0) + 1;
+    g.querySelector('p').textContent = d ? new Date(d + 'T12:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    if (f.id && duim[f.id]) { m.src = duim[f.id]; m.className = 'wazig'; m.hidden = false; } else m.hidden = true;
+    g.querySelector('.draai').hidden = false;
+    grootBron(f).then(function (u) { if (g._nr !== mijn) return; m.onload = function () { if (g._nr === mijn) { m.className = ''; g.querySelector('.draai').hidden = true; } }; m.src = u; m.hidden = false; if (gLijst[gPos + 1]) grootBron(gLijst[gPos + 1]).catch(function () {}); })
+      .catch(function () { if (g._nr !== mijn) return; g.querySelector('.draai').hidden = true; g.querySelector('p').textContent = 'Deze foto laden lukt niet.'; });
+  }
+  function grootStap(n) { if (gPos + n < 0 || gPos + n >= gLijst.length) return; gPos += n; grootToon(); }
+  function grootWeg() { var g = $('groot'); if (g) { g.remove(); Object.keys(gFoto).forEach(function (k) { gFoto[k].then(function (u) { if (u.indexOf('blob:') === 0) URL.revokeObjectURL(u); }, function () {}); }); gFoto = {}; } }
+  function grootOpen(v) {
+    if (v._f) { gLijst = gekozen.slice(); gPos = gLijst.indexOf(v._f); }
+    else {
+      var f = fotosL.filter(function (x) { return x.id === v.dataset.id; })[0]; if (!f) return;
+      var kaartVan = function (x) { var k = groepVan(x); return k === 'uit' ? 'nu' : k; };
+      gLijst = vanWie(wieNu).filter(function (x) { return kaartVan(x) === kaartVan(f); }); gLijst = gLijst.filter(function (x) { return !x.uit; }).concat(gLijst.filter(function (x) { return x.uit; })); gPos = gLijst.indexOf(f);
+    }
+    if (gPos < 0) return; geenKlik = true; try { navigator.vibrate(15); } catch (e) {}
+    var g = el('div', '', '<img alt=""><i class="draai"></i><p></p><button type="button" aria-label="Sluiten">✕</button>'), begin = null; g.id = 'groot'; document.body.appendChild(g);
+    history.pushState({ groot: 1 }, '');   // terugknop sluit alleen de grote foto
+    g.onpointerdown = function (e) { begin = [e.clientX, e.clientY]; };
+    g.onpointerup = function (e) {
+      if (!begin) return; var dx = e.clientX - begin[0], dy = e.clientY - begin[1]; begin = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) grootStap(dx < 0 ? 1 : -1); else if (Math.abs(dy) > 80 || (Math.abs(dx) < 10 && Math.abs(dy) < 10)) { geenKlik = true; history.back(); }   // tikken of omlaag vegen = sluiten
+    };
+    grootToon();
+  }
+  window.addEventListener('popstate', grootWeg);
+  document.addEventListener('keydown', function (e) { if (!$('groot')) return; if (e.key === 'ArrowRight') grootStap(1); else if (e.key === 'ArrowLeft') grootStap(-1); else if (e.key === 'Escape') history.back(); });
+  document.addEventListener('pointerdown', function (e) {
+    geenKlik = false; clearTimeout(houdT); var v = e.target.closest('.f'); if (!v || bezig || $('groot') || e.button || e.target.closest('button')) return;
+    houdXY = [e.clientX, e.clientY]; houdT = setTimeout(function () { grootOpen(v); }, 450);
+  });
+  document.addEventListener('pointermove', function (e) { if (houdXY && Math.hypot(e.clientX - houdXY[0], e.clientY - houdXY[1]) > 10) clearTimeout(houdT); });
+  ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function () { clearTimeout(houdT); houdXY = null; }); });
+  document.addEventListener('contextmenu', function (e) { if (e.target.closest('.f, #groot')) e.preventDefault(); });
+  document.addEventListener('click', function (e) { if (geenKlik) { geenKlik = false; e.stopPropagation(); e.preventDefault(); } }, true);   // loslaten na ingedrukt houden is geen tik
   function d2zicht(sleutel) { var d = document.querySelector('[data-groep="' + sleutel + '"]'); if (d && d.getBoundingClientRect().top < 0) d.scrollIntoView({ block: 'start' }); }
   function vakje(f) {
     var v = el('div', 'f' + (f.uit ? ' grijs' : '') + (wegKeuze.has(f.id) ? ' kies' : '')); vakVan[f.id] = v; v.dataset.id = f.id; zetDuim(f.id);
