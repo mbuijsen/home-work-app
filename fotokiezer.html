@@ -40,8 +40,30 @@
   .f:not(.er)::after{content:'';position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-13px;border-radius:50%;border:3px solid #d8d4cb;border-top-color:#8a8f99;animation:draai .9s linear infinite}
   .meldrij{display:flex;align-items:center;gap:10px}
   .ster{position:absolute;top:0;right:0;width:44px;height:44px;padding:0 0 8px 8px;background:none;border-radius:0;font-size:22px;line-height:1;color:#fff;text-shadow:0 0 4px rgba(0,0,0,.75);z-index:1}
-  .f.vast .ster{color:#f5b301}
-  .f.vast{box-shadow:0 0 0 3px #f5b301}
+  .ster svg{width:22px;height:22px;display:block;margin:auto;filter:drop-shadow(0 0 3px rgba(0,0,0,.6))}
+  .ico{width:20px;height:20px;flex:none;color:#4a4f5a}
+  .ico.rood1{color:#d9485f}
+  .groep{margin-bottom:14px}
+  .gkop{display:flex;align-items:center;gap:8px;min-height:36px}
+  .gkop b{font-weight:600}
+  .gkop em{font-style:normal;color:#6b707b;flex:1}
+  .gkop button{padding:8px 0 8px 12px;background:none;color:#3158b0;font-size:14px}
+  .soortkop{margin:4px 0 2px;font-size:14px;font-weight:600;color:#6b707b}
+  .wissel{background:#f7f3ea;border:1px dashed #d8cdb4;border-radius:12px;padding:10px;margin:0 -4px 14px}
+  .wissel .groep:last-child{margin-bottom:0}
+  .wissel > p{display:flex;align-items:center;gap:7px;margin:0 0 4px;font-size:13.5px;color:#7a6a45}
+  .wissel > p .ico{width:17px;height:17px;color:#a38c55}
+  .duimen{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+  @media (min-width:640px){.duimen{grid-template-columns:repeat(8,1fr)}}
+  .duimen .f img{width:100%;height:100%;object-fit:cover;display:block}
+  .duimen .f.grijs img{filter:grayscale(1);opacity:.45}
+  .duimen .f.kies{box-shadow:0 0 0 3px #3d6fd6}
+  .duimen + .meerknop{width:100%;margin-top:8px;padding:10px;font-size:14px}
+  .leeg{margin:0;font-size:14px;color:#6b707b}
+  #wegbalk .ico{vertical-align:-4px;margin-right:5px}
+  .rijtje{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #efece5}
+  .rijtje span{flex:1}
+  .rijtje small{font-size:14px;color:#6b707b}
   .f{cursor:pointer}
   header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
   header h1{margin:0}
@@ -51,17 +73,12 @@
   .aantal{display:flex;gap:6px;margin-bottom:10px}
   .aantal button{flex:1;padding:9px}
   .aantal button.aan{background:#dde3f0}
-  #nu,#uit{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
-  #nu .f img,#uit .f img{width:100%;height:100%;object-fit:cover;display:block}
-  #nu .f.kies,#uit .f.kies{box-shadow:0 0 0 3px #3d6fd6}
-  #uit .f img{opacity:.55}
   #wegbalk{flex-wrap:wrap}
   #wegbalk .kn{flex:1 0 100%}
   #wegbalk .kn > *{flex:1;text-align:center;white-space:nowrap}
   #wegbalk button,#wegbalk label{padding:12px 6px;width:auto;margin:0}
   #wegbalk #wegniet{padding:4px 12px;background:none}
-  #nu .f.kies::before,#uit .f.kies::before{content:'✓';position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#3d6fd6;color:#fff;font-size:13px;display:grid;place-items:center;z-index:1}
-  #meer{width:100%;margin-top:10px}
+  .duimen .f.kies::before{content:'✓';position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#3d6fd6;color:#fff;font-size:13px;display:grid;place-items:center;z-index:1}
   .rood{background:#c0392b;color:#fff}
   .kruis{position:absolute;top:0;right:0;width:44px;height:44px;padding:0 0 8px 8px;background:none;font-size:18px;color:#fff;text-shadow:0 0 4px rgba(0,0,0,.8);z-index:1}
   .vink{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:600}
@@ -104,20 +121,18 @@
     <div class="kaart rijen">
       <button class="rij" id="driverij" type="button" aria-expanded="false" aria-controls="drive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.500a4 4 0 0 1-.5-7.970A5.500 5.500 0 0 1 17.200 9.700 4.400 4.400 0 0 1 17 18.500z"/></svg><span><b>Google Drive</b><small id="drivetekst">Laden…</small></span><svg class="pijl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
       <div id="drive" hidden>
-      <div class="aantal" id="lijstkeuze"><button type="button" data-l="nu" class="aan">Zichtbaar <span id="telling"></span></button><button type="button" data-l="uit">Verborgen <span id="uittel"></span></button></div>
-      <p class="klein" id="nuuitleg">Laden…</p>
-      <div id="nu"></div>
-      <button type="button" id="meer" hidden>Meer laden</button>
-      <div id="uit" hidden></div>
+      <div class="aantal" id="wietabs" hidden></div>
+      <div id="groepen"></div>
       </div>
     </div>
   </div>
   <label class="vink" id="ligrij" hidden><input type="checkbox" id="ligvk" checked> Voorkeur voor liggende foto's</label>
   <div id="raster"></div>
   <div class="balk" id="balk" hidden><span class="klein" id="info"></span><span class="kn"><button id="schud" type="button">Schudden</button><button id="zet" class="blauw" type="button">Zet op de tablet</button></span></div>
-  <div class="balk" id="wegbalk" hidden><span class="klein" id="weginfo"></span><button id="wegniet" type="button" aria-label="Annuleren" title="Annuleren">✕</button><span class="kn"><button id="wegja" type="button">Verwijderen</button><button id="verberg" class="blauw" type="button">Verbergen</button><button id="weertonen" type="button">Weer tonen</button><label class="alsknop blauw" id="vervangknop">Vervangen<input type="file" id="vervang" accept="image/*"></label></span></div>
+  <div class="balk" id="wegbalk" hidden><span class="klein" id="weginfo"></span><button id="wegniet" type="button" aria-label="Annuleren" title="Annuleren">✕</button><span class="kn"><button id="wegja" type="button">Verwijderen</button><button id="verberg" type="button">Verbergen</button><button id="weertonen" type="button">Weer tonen</button><button id="hartaan" class="blauw" type="button"></button><label class="alsknop blauw" id="vervangknop">Vervangen<input type="file" id="vervang" accept="image/*"></label></span></div>
   <form id="laag" hidden><div class="kaart venster">
     <b id="laagtitel">Op de tablet zetten</b>
+    <div id="laaglijst"></div>
     <p class="klein" id="uitleg"></p>
     <progress id="voort" max="100" value="0" hidden></progress>
     <p class="klein meldrij"><i class="draai" id="meldraai" hidden></i><span id="meld"></span></p>
@@ -130,14 +145,20 @@
   if (!APP) { location.replace('./#fotos'); return; }
   var modus = '';   // '' = overzicht, 'verras' of 'los'
   var AANTAL = 100, alles = [], gekozen = [], ronde = 0, weg = new Set(), gewisseld = false;
-  // Foto's met een ster blijven altijd (onthouden op naam, dus ook na vernieuwen van de pagina)
+  var HARTPAD = 'M12 20s-7.500-4.600-7.500-10.200A4.200 4.200 0 0 1 12 7.200a4.200 4.200 0 0 1 7.500 2.600C19.500 15.400 12 20 12 20z';
+  var ICO = { hart: '<path fill="currentColor" d="' + HARTPAD + '"/>', hartleeg: '<path d="' + HARTPAD + '"/>', oog: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
+    hussel: '<path d="M4 7h3c5 0 5 10 10 10h3M17.500 14.500L20 17l-2.500 2.500M4 17h3c1.700 0 2.800-1.200 3.700-2.700M13.300 9.700C14.200 8.200 15.300 7 17 7h3M17.500 4.500L20 7l-2.500 2.500"/>',
+    foto: '<rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="M4 17l5-4.500 3.500 3 3-2.500 4.500 4"/>', plus: '<path d="M12 5v14M5 12h14"/>' };
+  ICO.dicht = ICO.oog + '<path d="M4 4l16 16"/>';
+  function ico(n) { return '<svg class="ico' + (n === 'hart' ? ' rood1' : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + ICO[n] + '</svg>'; }
+  // Hartje bij het husselen: blijft bij opnieuw schudden en gaat met hartje naar Drive. (Onthouden op naam tot hij verstuurd is.)
   var vast = new Set();
   try { vast = new Set(JSON.parse(localStorage.getItem('fk-vast') || '[]')); } catch (e) {}
   function naamVan(f) { return f.bestand ? f.bestand.name : f.naam || f.h.name; }
   function laadTekst(id, t) { var d = document.createElement('i'); d.className = 'draai mini'; $(id).replaceChildren(d, t); }
   function isVast(f) { return vast.has(naamVan(f)); }
   function sterKnop(vak) {
-    var f = vak._f, k = document.createElement('button'), zet = function () { var a = isVast(f); k.textContent = a ? '★' : '☆'; k.setAttribute('aria-pressed', a); k.setAttribute('aria-label', a ? 'Ster weghalen' : 'Altijd behouden'); vak.classList.toggle('vast', a); };
+    var f = vak._f, k = document.createElement('button'), zet = function () { var a = isVast(f); k.innerHTML = ico(a ? 'hart' : 'hartleeg').replace('class="ico', 'class="'); k.style.color = a ? '#e5566b' : '#fff'; k.setAttribute('aria-pressed', a); k.setAttribute('aria-label', a ? 'Hartje weghalen' : 'Bewaren'); vak.classList.toggle('vast', a); };
     k.type = 'button'; k.className = 'ster'; zet();
     k.onclick = function (e) {
       e.stopPropagation(); if (isVast(f)) vast.delete(naamVan(f)); else vast.add(naamVan(f));
@@ -156,7 +177,7 @@
     if (laadt) return;
     if (modus === 'los') return status('Tik op ✕ bij een foto die je toch niet wilt toevoegen.');
     var lig = gekozen.filter(function (f) { return f.staand === false; }).length, st = gekozen.filter(isVast).length;
-    status('Tik op een foto voor een andere uit dezelfde maand. Met ☆ blijft hij altijd staan.' + (st ? ' ' + st + ' met ster.' : '') + ($('ligvk').checked ? ' ' + lig + ' van de ' + gekozen.length + ' liggend.' : ''));
+    status('Tik op een foto voor een andere uit dezelfde maand. Met een hartje bewaar je hem, ook bij een volgende selectie.' + (st ? ' ' + st + ' met hartje.' : '') + ($('ligvk').checked ? ' ' + lig + ' van de ' + gekozen.length + ' liggend.' : ''));
   }
   var laadt = false;
   var SERVER = 'https://script.google.com/macros/s/AKfycbwCWhS_-4BLOKbHmw8MvrzVvuwdVojvb_JmLibv_TCefMbfkV6_eInpqjt1P313oWxFJA/exec';
@@ -288,17 +309,25 @@
   }
   function maandNaam(d) { return MND[Number(d.slice(5, 7)) - 1] + ' ' + d.slice(0, 4); }
   async function toon() {
-    var mijn = ++ronde; gewisseld = false; weg = new Set(); laadt = true;
+    var mijn = ++ronde, harten = [];
+    if (modus !== 'los') {
+      if (!lijstEr) { status('Bewaarde foto\'s ophalen…', true); await lijstBelofte; if (mijn !== ronde) return; }
+      harten = mijnFotos('hart'); var hd = {}; harten.forEach(function (f) { var d = datumUit(f.naam); if (d) hd[d] = 1; });
+      alles = alles.filter(function (f) { return !f.dag || !hd[f.dag]; });   // van die dag staat er al een bewaarde foto
+      if (AANTAL - harten.length < 1) { var hn = harten.length; thuis(); return status('Je hebt al ' + hn + ' bewaarde foto\'s. Zet het aantal hoger, of haal ergens een hartje weg.'); }
+    }
+    gewisseld = false; weg = new Set(); laadt = true;
     var blijft = alles.filter(isVast), op = modus;
-    gekozen = modus === 'los' ? alles.slice() : blijft.concat(kies(alles.filter(function (f) { return !isVast(f); }), AANTAL - blijft.length, blijft)).sort(function (a, b) { return a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0; });
+    gekozen = modus === 'los' ? alles.slice() : blijft.concat(kies(alles.filter(function (f) { return !isVast(f); }), AANTAL - harten.length - blijft.length, blijft)).sort(function (a, b) { return a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0; });
     var vakken = gekozen.map(function (f) {
       var v = document.createElement('div'); v.className = 'f'; v._f = f; if (op === 'los') return v;
       v.title = 'Tik voor een andere foto uit dezelfde maand';
-      v.onclick = function () { if (isVast(v._f)) { if (!laadt) status('Deze foto heeft een ster en blijft staan. Haal eerst de ster weg als je een andere wilt.'); return; } var n = ander(v); if (n) { gewisseld = true; vul(v, n); } }; return v;
+      v.onclick = function () { if (isVast(v._f)) { if (!laadt) status('Deze foto heeft een hartje en blijft staan. Haal eerst het hartje weg als je een andere wilt.'); return; } var n = ander(v); if (n) { gewisseld = true; vul(v, n); } }; return v;
     });
     $('raster').replaceChildren.apply($('raster'), vakken);
     var jaren = alles.map(function (f) { return f.dag.slice(0, 4); }).filter(Boolean).sort();
     $('info').textContent = gekozen.length + ' van ' + alles.length.toLocaleString('nl-NL') + (jaren.length ? ' · ' + jaren[0] + '–' + jaren[jaren.length - 1] : '');
+    if (harten.length) $('info').textContent = gekozen.length + ' nieuw + ' + harten.length + ' bewaard';
     if (modus === 'los') telInfo();
     $('balk').hidden = false; $('thuis').hidden = true; $('wegbalk').hidden = true; $('ligrij').hidden = $('schud').hidden = modus === 'los'; $('zet').textContent = modus === 'los' ? 'Toevoegen' : 'Zet op de tablet';
     var i = 0, af = 0, laden = function () { status(af + ' van ' + vakken.length + ' foto\'s geladen…', true); }; laden();
@@ -425,10 +454,10 @@
   try { $('ligvk').checked = localStorage.getItem('fk-liggend') !== '0'; } catch (e) {}
   $('ligvk').onchange = function () { try { localStorage.setItem('fk-liggend', this.checked ? '1' : '0'); } catch (e) {}
     if (!gekozen.length) return;   // foto's al in beeld: meteen opnieuw kiezen
-    if (gewisseld && !confirm('Alle foto\'s zonder ster worden opnieuw gekozen. Doorgaan?')) { this.checked = !this.checked; try { localStorage.setItem('fk-liggend', this.checked ? '1' : '0'); } catch (e) {} return; }
+    if (gewisseld && !confirm('Alle foto\'s zonder hartje worden opnieuw gekozen. Doorgaan?')) { this.checked = !this.checked; try { localStorage.setItem('fk-liggend', this.checked ? '1' : '0'); } catch (e) {} return; }
     toon();
   };
-  $('schud').onclick = function () { if (gewisseld && !confirm('Alle foto\'s zonder ster worden opnieuw gekozen. Doorgaan?')) return; window.scrollTo(0, 0); toon(); };
+  $('schud').onclick = function () { if (gewisseld && !confirm('Alle foto\'s zonder hartje worden opnieuw gekozen. Doorgaan?')) return; window.scrollTo(0, 0); toon(); };
 
   // ---------- Versturen ----------
   var bezig = false, set = '', klaarMet = new Set();
@@ -450,8 +479,15 @@
   }
   $('zet').onclick = function () {
     set = ''; klaarMet = new Set(); $('meld').textContent = ''; $('voort').hidden = true; $('stuur').hidden = false; $('stuur').textContent = 'Versturen'; $('dicht').textContent = 'Terug';
-    $('laagtitel').textContent = gekozen.length + (gekozen.length === 1 ? ' foto' : ' foto\'s') + ' op de tablet zetten';
-    $('uitleg').textContent = modus === 'los' ? 'Ze komen erbij. Iedereen met de app kan ze zien.' : 'Je vorige willekeurige selectie wordt vervangen. Iedereen met de app kan de foto\'s zien.';
+    var n = gekozen.length, foto = function (x) { return x + (x === 1 ? ' foto' : ' foto\'s'); }, rij = function (i, t, r) { return '<div class="rijtje">' + ico(i) + '<span>' + t + '</span><small>' + r + '</small></div>'; };
+    if (modus === 'los') { $('laagtitel').textContent = foto(n) + ' op de tablet zetten'; $('laaglijst').innerHTML = ''; }
+    else {
+      var h = mijnFotos('hart').length, l = mijnFotos('los').length, w = mijnFotos('nu').length + mijnFotos('uit').length;
+      $('laagtitel').textContent = 'Nieuwe selectie op de tablet zetten?'; if (w) $('stuur').textContent = 'Vervangen';
+      $('laaglijst').innerHTML = (h ? rij('hart', h === 1 ? '1 bewaarde foto' : h + ' bewaarde foto\'s', h === 1 ? 'blijft' : 'blijven') : '') + (l ? rij('foto', l + ' handmatig toegevoegd', l === 1 ? 'blijft' : 'blijven') : '') +
+        (w ? rij('hussel', w === 1 ? '1 andere foto' : w + ' andere foto\'s', '<b>' + (w === 1 ? 'wordt' : 'worden') + ' vervangen</b>') : '') + rij('plus', n + (n === 1 ? ' nieuwe foto' : ' nieuwe foto\'s'), n === 1 ? 'komt erbij' : 'komen erbij');
+    }
+    $('uitleg').textContent = 'Iedereen met de app kan de foto\'s zien.';
     $('laag').hidden = false;
   };
   $('dicht').onclick = function () { if (bezig) return; $('laag').hidden = true; if ($('stuur').hidden) { thuis(); laadNu(); } };
@@ -462,7 +498,7 @@
     var slot = null; try { slot = await navigator.wakeLock.request('screen'); } catch (x) {}
     try {
       await post({ actie: 'start' });
-      var staat = (await post({ actie: 'lijst' })).fotos, blijven = staat.filter(function (f) { return !(soort === 'verrassing' && f.eigen && f.soort === 'verrassing' && f.wie === APP.wie); }).length;
+      var staat = (await post({ actie: 'lijst' })).fotos, blijven = staat.filter(function (f) { return !(soort === 'verrassing' && f.eigen && f.soort === 'verrassing' && f.wie === APP.wie && !f.hart); }).length;
       if (blijven + gekozen.length > 500) throw new Error('VOL_500');
       if (!set) set = 's' + Date.now();
       var lijst = gekozen.filter(function (f) { return !klaarMet.has(f); }), i = 0, laatste = null;
@@ -472,7 +508,7 @@
         while (i < lijst.length) {
           var f = lijst[i++];
           for (var p = 0; p < 3; p++) {
-            try { await post({ actie: 'foto', soort: soort, set: set, naam: (f.dag || 'foto') + '_' + gekozen.indexOf(f), data: await verklein(f) }); klaarMet.add(f); stand(); break; }
+            try { await post({ actie: 'foto', soort: soort, set: set, hart: soort === 'verrassing' && isVast(f), naam: (f.dag || 'foto') + '_' + gekozen.indexOf(f), data: await verklein(f) }); klaarMet.add(f); stand(); break; }
             catch (x) { laatste = x; if (/OPSLAG_VOL|SCHRIJFRECHT|CODE|GEBLOK/.test(x.message)) { i = lijst.length; break; } await new Promise(function (r) { setTimeout(r, 1500 * (p + 1)); }); }
           }
         }
@@ -480,6 +516,7 @@
       await Promise.all([werker(), werker(), werker()]);
       if (klaarMet.size < gekozen.length) throw laatste || new Error('ONVOLLEDIG');
       await post({ actie: 'klaar', soort: soort, set: set });
+      if (soort === 'verrassing') { vast.clear(); try { localStorage.removeItem('fk-vast'); } catch (x) {} }   // het hartje staat nu op Drive
       $('meld').textContent = 'Klaar! De tablet pakt de nieuwe foto\'s binnen een kwartier op.'; APP.anders(); $('stuur').hidden = true; $('dicht').textContent = 'Sluiten';
     } catch (x) {
       $('meld').textContent = fout(x) + (klaarMet.size ? ' ' + klaarMet.size + ' van ' + gekozen.length + ' zijn al verstuurd; tik op Verder om de rest te doen.' : '');
@@ -488,54 +525,77 @@
     if (slot) slot.release(); bezig = false; $('meldraai').hidden = true; $('stuur').disabled = $('dicht').disabled = false;
   };
 
-  // ---------- Nu op de tablet ----------
-  var nu = [], uitl = [], getoond = 0, wegKeuze = new Map(), PER = 24;   // kiezen kan in een van de twee lijsten tegelijk
+  // ---------- Google Drive: per persoon, in groepen ----------
+  var fotosL = [], lijstEr = false, lijstBelofte = null, wieNu = '', grens = {}, duim = {}, vakVan = {}, vraagt = {}, wegKeuze = new Map(), PER = 24;
+  function groepVan(f) { return !f.eigen || f.soort === 'los' ? 'los' : f.uit ? 'uit' : f.hart ? 'hart' : 'nu'; }
+  function vanWie(w) { return fotosL.filter(function (f) { return (f.eigen ? f.wie : 'Overig') === w; }); }
+  function mijnFotos(g) { return vanWie(APP.wie).filter(function (f) { return groepVan(f) === g; }); }
   function wegBalk() {
-    var l = Array.from(wegKeuze.values()), n = l.length, uit = n && l[0].uit;
+    var l = Array.from(wegKeuze.values()), n = l.length, uit = n && l[0].uit, wil = l.filter(function (f) { return f.eigen && f.soort !== 'los'; });
     $('wegbalk').hidden = !n; $('weginfo').textContent = n + (n === 1 ? ' foto' : ' foto\'s') + ' gekozen';
     $('wegja').hidden = l.some(function (f) { return !f.eigen; });   // zelf in Drive gezet: daar blijft de app van af
     $('verberg').hidden = !!uit; $('weertonen').hidden = !uit; $('vervangknop').hidden = !uit || n !== 1;
+    var weghart = wil.length && wil.every(function (f) { return f.hart; }); $('hartaan').hidden = !!uit || !wil.length; $('hartaan').dataset.aan = weghart ? '' : '1';
+    $('hartaan').innerHTML = weghart ? ico('hartleeg') + 'Hartje weg' : ico('hart') + 'Bewaren';
   }
   function leegKeuze() { wegKeuze.clear(); Array.prototype.forEach.call(document.querySelectorAll('.f.kies'), function (v) { v.classList.remove('kies'); }); wegBalk(); }
-  async function laadNu() {
-    leegKeuze(); $('nu').replaceChildren(); $('uit').replaceChildren(); getoond = 0; $('meer').hidden = true; uitGeladen = false; laadTekst('nuuitleg', 'Laden…'); laadTekst('drivetekst', 'Laden…');
-    var l; try { l = (await post({ actie: 'lijst' })).fotos; } catch (e) { $('nuuitleg').textContent = $('drivetekst').textContent = 'Laden lukt niet (' + e.message + ').'; return; }
-    l.sort(function (a, b) { return a.op < b.op ? 1 : -1; });
-    nu = l.filter(function (f) { return !f.uit; }); uitl = l.filter(function (f) { return f.uit; }).sort(function (a, b) { return a.uit - b.uit; });
-    $('telling').textContent = nu.length; $('uittel').textContent = uitl.length; $('lijstkeuze').hidden = !nu.length && !uitl.length;
-    $('drivetekst').textContent = nu.length + ' zichtbaar, ' + uitl.length + ' verborgen';
-    overzicht();
+  function laadNu() { lijstEr = false; return (lijstBelofte = haalLijst()); }
+  async function haalLijst() {
+    leegKeuze(); if (!fotosL.length) laadTekst('drivetekst', 'Laden…');
+    try { fotosL = (await post({ actie: 'lijst' })).fotos; } catch (e) { $('drivetekst').textContent = 'Laden lukt niet (' + e.message + ').'; return; }
+    lijstEr = true; fotosL.sort(function (a, b) { return a.op < b.op ? 1 : -1; });
+    var uit = fotosL.filter(function (f) { return f.uit; }).length; $('drivetekst').textContent = (fotosL.length - uit) + ' zichtbaar, ' + uit + ' verborgen';
+    driveToon();
   }
-  // Twee lijsten achter een schakelaar: op de tablet / verborgen
-  // De kleine voorbeelden worden pas opgehaald als je Google Drive openklapt
-  var toonUit = false, uitGeladen = false;
-  $('driverij').onclick = function () { if (bezig) return; var op = $('drive').hidden; $('drive').hidden = !op; this.setAttribute('aria-expanded', op); if (op) overzicht(); else leegKeuze(); };
-  function overzicht() {
-    if (!$('drive').hidden) { if (toonUit) { if (!uitGeladen) { uitGeladen = true; vakjes(uitl, $('uit')); } } else if (!getoond && nu.length) meer(); }
-    $('nu').hidden = toonUit; $('uit').hidden = !toonUit; $('meer').hidden = toonUit || getoond >= nu.length;
-    Array.prototype.forEach.call($('lijstkeuze').children, function (b) { b.classList.toggle('aan', (b.dataset.l === 'uit') === toonUit); });
-    $('nuuitleg').textContent = toonUit ? (uitl.length ? 'Tik een foto aan om hem weer te tonen of te vervangen.' : 'Geen verborgen foto\'s.') :
-      nu.length ? 'Tik foto\'s aan om ze te verbergen of te verwijderen.' + (nu.some(function (f) { return !f.eigen; }) ? ' Foto\'s met "Drive" kun je hier alleen verbergen.' : '') : 'Nog geen foto\'s.';
-  }
-  $('lijstkeuze').onclick = function (e) { var b = e.target.closest('button'); if (!b || bezig) return; toonUit = b.dataset.l === 'uit'; leegKeuze(); overzicht(); };
-  function meer() { var stuk = nu.slice(getoond, getoond + PER); getoond += stuk.length; $('meer').hidden = toonUit || getoond >= nu.length; return vakjes(stuk, $('nu')); }
-  async function vakjes(stuk, waar) {
-    var vak = {};
-    stuk.forEach(function (f) {
-      var v = document.createElement('div'), s = document.createElement('span'); v.className = 'f'; s.textContent = f.uit === 2 ? 'Vervangen' : f.wie; v.appendChild(s); vak[f.id] = v; waar.appendChild(v);
-      v.onclick = function () {
-        if (bezig) return;
-        var eerste = wegKeuze.values().next().value; if (eerste && !eerste.uit !== !f.uit) leegKeuze();
-        if (wegKeuze.has(f.id)) wegKeuze.delete(f.id); else wegKeuze.set(f.id, f); v.classList.toggle('kies'); wegBalk();
-      };
-    });
-    for (var i = 0; i < stuk.length; i += 12) {
-      var ids = stuk.slice(i, i + 12).map(function (f) { return f.id; }), d = {};
-      try { d = (await post({ actie: 'duimen', ids: ids })).duimen; } catch (e) {}
-      ids.forEach(function (id) { vak[id].classList.add('er'); if (d[id]) { var m = new Image(); m.src = d[id]; m.alt = ''; vak[id].insertBefore(m, vak[id].firstChild); } });
+  $('driverij').onclick = function () { if (bezig) return; var op = $('drive').hidden; $('drive').hidden = !op; this.setAttribute('aria-expanded', op); if (op) driveToon(); else leegKeuze(); };
+  function el(tag, klas, html) { var e = document.createElement(tag); if (klas) e.className = klas; if (html) e.innerHTML = html; return e; }
+  // De voorbeelden worden pas opgehaald als Google Drive open is, en alleen van wat er in beeld staat
+  function driveToon() {
+    if ($('drive').hidden) return;
+    if (!lijstEr) { if (!fotosL.length) { $('groepen').replaceChildren(el('p', 'leeg')); $('groepen').firstChild.textContent = $('drivetekst').textContent; } return; }
+    var namen = [APP.wie]; fotosL.forEach(function (f) { if (f.eigen && namen.indexOf(f.wie) < 0) namen.push(f.wie); }); if (fotosL.some(function (f) { return !f.eigen; })) namen.push('Overig');
+    if (namen.indexOf(wieNu) < 0) wieNu = APP.wie;
+    $('wietabs').hidden = namen.length < 2;
+    $('wietabs').replaceChildren.apply($('wietabs'), namen.map(function (n) { var b = el('button', n === wieNu ? 'aan' : ''); b.type = 'button'; b.textContent = n; b.onclick = function () { if (bezig || n === wieNu) return; wieNu = n; leegKeuze(); driveToon(); }; return b; }));
+    vakVan = {}; var g = { hart: [], nu: [], uit: [], los: [] }; vanWie(wieNu).forEach(function (f) { g[groepVan(f)].push(f); });
+    g.los.sort(function (a, b) { return (a.uit ? 1 : 0) - (b.uit ? 1 : 0); });
+    var uit = [];
+    if (wieNu !== 'Overig') {
+      uit.push(el('p', 'soortkop', 'Willekeurige selectie'));
+      uit.push(groep('hart', 'hart', 'Bewaard', g.hart, 'Tik een foto aan en kies Bewaren om hem te houden.'));
+      var w = el('div', 'wissel', '<p>' + ico('hussel') + 'Vervangen bij een nieuwe selectie</p>'); w.appendChild(groep('nu', 'oog', 'Zichtbaar', g.nu, 'Nog geen willekeurige foto\'s.')); if (g.uit.length) w.appendChild(groep('uit', 'dicht', 'Verborgen', g.uit)); uit.push(w);
     }
+    uit.push(groep('los', 'foto', wieNu === 'Overig' ? 'Zelf in Drive gezet' : 'Handmatig toegevoegd', g.los, 'Nog geen foto\'s.'));
+    $('groepen').replaceChildren.apply($('groepen'), uit);
+    haalDuimen();
   }
-  $('meer').onclick = meer;
+  function groep(sleutel, icoon, naam, l, leeg) {
+    var d = el('div', 'groep'), k = el('div', 'gkop', ico(icoon) + '<b>' + naam + '</b><em>' + l.length + '</em>'), r = el('div', 'duimen'), klein = window.innerWidth >= 640 ? 8 : 4, n = Math.min(l.length, grens[sleutel] || klein);
+    d.appendChild(k); if (!l.length) { if (leeg) { var p = el('p', 'leeg'); p.textContent = leeg; d.appendChild(p); } return d; }
+    if (l.length > klein) { var b = el('button'); b.type = 'button'; b.textContent = grens[sleutel] ? 'Minder' : 'Toon alle'; b.onclick = function () { grens[sleutel] = grens[sleutel] ? 0 : PER; driveToon(); }; k.appendChild(b); }
+    l.slice(0, n).forEach(function (f) { r.appendChild(vakje(f)); }); d.appendChild(r);
+    if (grens[sleutel] && n < l.length) { var m = el('button', 'meerknop'); m.type = 'button'; m.textContent = 'Meer laden (nog ' + (l.length - n) + ')'; m.onclick = function () { grens[sleutel] += PER; driveToon(); }; d.appendChild(m); }
+    return d;
+  }
+  function vakje(f) {
+    var v = el('div', 'f' + (f.uit ? ' grijs' : '') + (wegKeuze.has(f.id) ? ' kies' : '')); vakVan[f.id] = v; zetDuim(f.id);
+    if (f.uit === 2) { var s = el('span'); s.textContent = 'Vervangen'; v.appendChild(s); }
+    v.onclick = function () {
+      if (bezig) return;
+      var eerste = wegKeuze.values().next().value; if (eerste && !eerste.uit !== !f.uit) leegKeuze();   // verborgen en zichtbaar niet door elkaar
+      if (wegKeuze.has(f.id)) wegKeuze.delete(f.id); else wegKeuze.set(f.id, f); v.classList.toggle('kies'); wegBalk();
+    };
+    return v;
+  }
+  function zetDuim(id) { var v = vakVan[id]; if (!v || duim[id] === undefined || v.classList.contains('er')) return; v.classList.add('er'); if (duim[id]) { var m = new Image(); m.src = duim[id]; m.alt = ''; v.insertBefore(m, v.firstChild); } }
+  function haalDuimen() {
+    var ids = Object.keys(vakVan).filter(function (id) { return duim[id] === undefined && !vraagt[id]; });
+    for (var i = 0; i < ids.length; i += 12) (function (stuk) {
+      stuk.forEach(function (id) { vraagt[id] = 1; });
+      post({ actie: 'duimen', ids: stuk }).then(function (r) { stuk.forEach(function (id) { duim[id] = r.duimen[id] || ''; zetDuim(id); }); }, function () { stuk.forEach(function (id) { if (vakVan[id]) vakVan[id].classList.add('er'); }); })
+        .then(function () { stuk.forEach(function (id) { delete vraagt[id]; }); });
+    })(ids.slice(i, i + 12));
+  }
   $('wegniet').onclick = function () { if (!bezig) leegKeuze(); };
   async function doe(werk) {
     if (bezig) return; bezig = true; laadTekst('weginfo', 'Bezig…');
@@ -544,13 +604,17 @@
   }
   async function perStuk(ids, o) { for (var i = 0; i < ids.length; i += 50) await post(Object.assign({ ids: ids.slice(i, i + 50) }, o)); }
   $('verberg').onclick = function () { doe(function (ids) { return perStuk(ids, { actie: 'uit', stand: 1 }); }); };
+  $('hartaan').onclick = function () {
+    var aan = !!this.dataset.aan, ids = Array.from(wegKeuze.values()).filter(function (f) { return f.eigen && f.soort !== 'los'; }).map(function (f) { return f.id; });
+    doe(function () { return perStuk(ids, { actie: 'hart', aan: aan }); });
+  };
   $('weertonen').onclick = function () { doe(function (ids) { return perStuk(ids, { actie: 'uit', stand: 0 }); }); };
   $('wegja').onclick = function () { var n = wegKeuze.size; if (confirm((n === 1 ? 'Deze foto' : 'Deze ' + n + ' foto\'s') + ' van de tablet en uit Drive verwijderen? Op je telefoon blijft alles staan.')) doe(function (ids) { return perStuk(ids, { actie: 'weg' }); }); };
   $('vervang').onclick = function () { this.value = ''; };
   $('vervang').onchange = function () {   // nieuwe foto erbij; de oude blijft in Drive, maar buiten de presentatie
     var b = this.files[0], oud = wegKeuze.values().next().value; if (!b || !oud) return;
     doe(async function () {
-      if (nu.length + uitl.length >= 500) throw new Error('VOL_500');
+      if (fotosL.length >= 500) throw new Error('VOL_500');
       var dag = await dagVan(b);
       await post({ actie: 'foto', soort: oud.eigen ? oud.soort : 'los', set: oud.set || 's' + Date.now(), naam: (dag || 'foto') + '_v', data: await verklein({ bestand: b }) });
       await post({ actie: 'uit', ids: [oud.id], stand: 2 });
