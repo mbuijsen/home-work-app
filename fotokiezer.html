@@ -111,15 +111,15 @@
   <div class="voet" id="maplinks" hidden><span id="maplijst"></span><button type="button" id="bijwerk">Bijwerken</button></div>
   <div class="voet" id="mapanders" hidden><button type="button" id="anderemap">Andere map kiezen</button></div>
   <div id="raster"></div>
-  <div class="balk" id="balk" hidden><span class="klein" id="info"></span><span class="kn"><button id="schud" type="button" aria-label="Opnieuw husselen" title="Opnieuw husselen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3c5 0 5 10 10 10h3M17.500 14.500L20 17l-2.500 2.500M4 17h3c1.700 0 2.800-1.200 3.700-2.700M13.300 9.700C14.200 8.200 15.300 7 17 7h3M17.500 4.500L20 7l-2.500 2.500"/></svg></button><button id="zet" class="blauw" type="button">Zet op de tablet</button></span></div>
+  <div class="balk" id="balk" hidden><span class="klein" id="info"></span><span class="kn"><button id="schud" type="button" aria-label="Opnieuw husselen" title="Opnieuw husselen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3c5 0 5 10 10 10h3M17.500 14.500L20 17l-2.500 2.500M4 17h3c1.700 0 2.800-1.200 3.700-2.700M13.300 9.700C14.200 8.200 15.300 7 17 7h3M17.500 4.500L20 7l-2.500 2.500"/></svg></button><button id="zet" class="blauw" type="button">Zet in Google Drive</button></span></div>
   <div class="balk" id="wegbalk" hidden><span class="klein" id="weginfo"></span><button id="wegniet" type="button" aria-label="Annuleren" title="Annuleren">✕</button><span class="kn"><button id="wegja" type="button">Verwijderen</button><button id="verberg" type="button">Verbergen</button><button id="weertonen" type="button">Weer tonen</button><button id="hartaan" class="blauw" type="button"></button><label class="alsknop blauw" id="vervangknop">Vervangen<input type="file" id="vervang" accept="image/*"></label></span></div>
   <form id="laag" hidden><div class="kaart venster">
-    <b id="laagtitel">Op de tablet zetten</b>
+    <b id="laagtitel"></b>
     <div id="laaglijst"></div>
     <p class="klein" id="uitleg"></p>
     <progress id="voort" max="100" value="0" hidden></progress>
     <p class="klein meldrij"><i class="draai" id="meldraai" hidden></i><span id="meld"></span></p>
-    <div class="kn"><button type="button" id="dicht">Terug</button><button class="blauw" id="stuur" type="submit">Versturen</button></div>
+    <div class="kn" id="laagkn"><button type="button" id="dicht">Terug</button><button class="blauw" id="stuur" type="submit">Versturen</button></div>
   </div></form>
 <script>
 (function () {
@@ -312,7 +312,7 @@
     $('info').textContent = gekozen.length + ' van ' + alles.length.toLocaleString('nl-NL') + (jaren.length ? ' · ' + jaren[0] + '–' + jaren[jaren.length - 1] : '');
     if (harten.length) $('info').textContent = gekozen.length + ' nieuw + ' + harten.length + ' bewaard';
     if (modus === 'los') telInfo();
-    $('balk').hidden = false; $('thuis').hidden = true; $('wegbalk').hidden = true; $('ligrij').hidden = $('schud').hidden = modus === 'los'; $('mapanders').hidden = true; $('maplinks').hidden = modus === 'los' || !camKort || !alles[0] || alles[0].nr === undefined; $('zet').textContent = modus === 'los' ? 'Toevoegen' : 'Zet op de tablet';
+    $('balk').hidden = false; $('thuis').hidden = true; $('wegbalk').hidden = true; $('ligrij').hidden = $('schud').hidden = modus === 'los'; $('mapanders').hidden = true; $('maplinks').hidden = modus === 'los' || !camKort || !alles[0] || alles[0].nr === undefined; $('zet').textContent = modus === 'los' ? 'Toevoegen' : 'Zet in Google Drive';
     var i = 0, af = 0, laden = function () { status(af + ' van ' + vakken.length + ' foto\'s geladen…', true); }; laden();
     var werker = async function () { while (i < vakken.length && mijn === ronde) { var v = vakken[i++]; await vul(v, v._f); if (mijn === ronde) { af++; laden(); } } };
     await Promise.all([werker(), werker(), werker()]);
@@ -437,7 +437,7 @@
   // ---------- Versturen ----------
   var bezig = false, set = '', klaarMet = new Set();
   var FOUT = { FOUTE_CODE: 'De code klopt niet.', GEBLOKKEERD: 'Te vaak een foute code. Probeer het over een kwartier opnieuw.', OPSLAG_VOL: 'Je Google-opslag is vol.',
-    VOL_500: 'Er staan al bijna 500 foto\'s op de tablet. Haal er eerst een paar weg.',
+    VOL_500: 'Er staan al bijna 500 foto\'s in Google Drive. Haal er eerst een paar weg.',
     GEEN_SCHRIJFRECHT: 'De app mag nog niet in je Drive schrijven. Geef dit door in de chat, dan regelen we dat.', MAP_ALLEEN_LEZEN: 'In de ingestelde fotomap mag de app niet schrijven. Geef dit door in de chat.' };
   function fout(e) { return FOUT[e.message] || 'Versturen lukt niet (' + e.message + ').'; }
   async function post(o) {
@@ -455,10 +455,10 @@
   $('zet').onclick = function () {
     set = ''; klaarMet = new Set(); $('meld').textContent = ''; $('voort').hidden = true; $('stuur').hidden = false; $('stuur').textContent = 'Versturen'; $('dicht').textContent = 'Terug';
     var n = gekozen.length, foto = function (x) { return x + (x === 1 ? ' foto' : ' foto\'s'); }, rij = function (i, t, r) { return '<div class="rijtje">' + ico(i) + '<span>' + t + '</span><small>' + r + '</small></div>'; };
-    if (modus === 'los') { $('laagtitel').textContent = foto(n) + ' op de tablet zetten'; $('laaglijst').innerHTML = ''; }
+    if (modus === 'los') { $('laagtitel').textContent = foto(n) + ' in Google Drive zetten?'; $('laaglijst').innerHTML = ''; }
     else {
       var h = mijnFotos('hart').length, l = mijnFotos('los').length, w = mijnFotos('nu').length + mijnFotos('uit').length;
-      $('laagtitel').textContent = 'Nieuwe selectie op de tablet zetten?'; if (w) $('stuur').textContent = 'Vervangen';
+      $('laagtitel').textContent = 'Nieuwe selectie in Google Drive zetten?'; if (w) $('stuur').textContent = 'Vervangen';
       $('laaglijst').innerHTML = (h ? rij('hart', h === 1 ? '1 bewaarde foto' : h + ' bewaarde foto\'s', h === 1 ? 'blijft' : 'blijven') : '') + (l ? rij('foto', l + ' handmatig toegevoegd', l === 1 ? 'blijft' : 'blijven') : '') +
         (w ? rij('hussel', w === 1 ? '1 andere foto' : w + ' andere foto\'s', '<b>' + (w === 1 ? 'wordt' : 'worden') + ' vervangen</b>') : '') + rij('plus', n + (n === 1 ? ' nieuwe foto' : ' nieuwe foto\'s'), n === 1 ? 'komt erbij' : 'komen erbij');
     }
@@ -469,7 +469,7 @@
   $('laag').onsubmit = async function (e) {
     e.preventDefault(); if (bezig) return;
     var soort = modus === 'los' ? 'los' : 'verrassing';
-    bezig = true; $('meldraai').hidden = false; $('stuur').disabled = $('dicht').disabled = true; $('meld').textContent = 'Verbinden…';
+    bezig = true; $('meldraai').hidden = false; $('stuur').disabled = $('dicht').disabled = $('laagkn').hidden = true; $('meld').textContent = 'Verbinden…';
     var slot = null; try { slot = await navigator.wakeLock.request('screen'); } catch (x) {}
     try {
       await post({ actie: 'start' });
@@ -497,7 +497,7 @@
       $('meld').textContent = fout(x) + (klaarMet.size ? ' ' + klaarMet.size + ' van ' + gekozen.length + ' zijn al verstuurd; tik op Verder om de rest te doen.' : '');
       if (klaarMet.size) $('stuur').textContent = 'Verder';
     }
-    if (slot) slot.release(); bezig = false; $('meldraai').hidden = true; $('stuur').disabled = $('dicht').disabled = false;
+    if (slot) slot.release(); bezig = false; $('meldraai').hidden = true; $('stuur').disabled = $('dicht').disabled = $('laagkn').hidden = false;
   };
 
   // ---------- Google Drive: per persoon, in groepen ----------
@@ -642,7 +642,7 @@
     doe(function () { return perStuk(ids, { actie: 'hart', aan: aan }); });
   };
   $('weertonen').onclick = function () { doe(function (ids) { return perStuk(ids, { actie: 'uit', stand: 0 }); }); };
-  $('wegja').onclick = function () { var n = wegKeuze.size; if (confirm((n === 1 ? 'Deze foto' : 'Deze ' + n + ' foto\'s') + ' van de tablet en uit Drive verwijderen? Op je telefoon blijft alles staan.')) doe(function (ids) { return perStuk(ids, { actie: 'weg' }); }); };
+  $('wegja').onclick = function () { var n = wegKeuze.size; if (confirm((n === 1 ? 'Deze foto' : 'Deze ' + n + ' foto\'s') + ' uit Google Drive verwijderen? Op je telefoon blijft alles staan.')) doe(function (ids) { return perStuk(ids, { actie: 'weg' }); }); };
   $('vervang').onclick = function () { this.value = ''; };
   $('vervang').onchange = function () {   // nieuwe foto erbij; de oude blijft in Drive, maar buiten de presentatie
     var b = this.files[0], oud = wegKeuze.values().next().value; if (!b || !oud) return;
