@@ -79,6 +79,7 @@
   .aantal button{flex:1;padding:9px}
   .aantal button.aan{background:#dde3f0}
   #wegbalk{flex-wrap:wrap}
+  #verzendkn{margin-top:12px}
   #wegbalk .kn{flex:1 0 100%}
   #wegbalk .kn > *{flex:1;text-align:center;white-space:nowrap}
   #wegbalk button,#wegbalk label{padding:12px 6px;width:auto;margin:0}
@@ -99,6 +100,7 @@
   <header><h1>Foto's beheren</h1><button id="terug" type="button" aria-label="Terug" title="Terug">✕</button></header>
   <div class="kaart" id="status" hidden></div>
   <div id="thuis">
+    <div class="kaart" id="verzend" hidden><div id="verzendrij"></div><div class="kn" id="verzendkn" hidden><button type="button" id="verzendweg">Weggooien</button><button type="button" id="verzendverder" class="blauw">Verder</button></div></div>
     <div class="aantal" id="wietabs" hidden></div>
     <div id="groepen"></div>
     <div hidden>
@@ -121,6 +123,7 @@
     <p class="klein meldrij"><i class="draai" id="meldraai" hidden></i><span id="meld"></span></p>
     <div class="kn" id="laagkn"><button type="button" id="dicht">Terug</button><button class="blauw" id="stuur" type="submit">Versturen</button></div>
   </div></form>
+<script src="verzend.js"></script>
 <script>
 (function () {
   // Dit scherm draait binnen de app: die geeft de inlogcode en de naam door. Los geopend? Dan eerst naar de app.
@@ -437,7 +440,7 @@
   // ---------- Versturen ----------
   var bezig = false, set = '', klaarMet = new Set();
   var FOUT = { FOUTE_CODE: 'De code klopt niet.', GEBLOKKEERD: 'Te vaak een foute code. Probeer het over een kwartier opnieuw.', OPSLAG_VOL: 'Je Google-opslag is vol.',
-    VOL_500: 'Er staan al bijna 500 foto\'s in Google Drive. Haal er eerst een paar weg.',
+    LEZEN: 'De foto\'s konden niet gelezen worden.', VOL_500: 'Er staan al bijna 500 foto\'s in Google Drive. Haal er eerst een paar weg.',
     GEEN_SCHRIJFRECHT: 'De app mag nog niet in je Drive schrijven. Geef dit door in de chat, dan regelen we dat.', MAP_ALLEEN_LEZEN: 'In de ingestelde fotomap mag de app niet schrijven. Geef dit door in de chat.' };
   function fout(e) { return FOUT[e.message] || 'Versturen lukt niet (' + e.message + ').'; }
   async function post(o) {
@@ -453,6 +456,7 @@
     var u = c.toDataURL('image/jpeg', .82); c.width = c.height = 0; return u.slice(u.indexOf(',') + 1);
   }
   $('zet').onclick = function () {
+    if (loopt) return alert('Er worden nog foto\'s verstuurd. Wacht tot dat klaar is.');
     set = ''; klaarMet = new Set(); $('meld').textContent = ''; $('voort').hidden = true; $('stuur').hidden = false; $('stuur').textContent = 'Versturen'; $('dicht').textContent = 'Terug';
     var n = gekozen.length, foto = function (x) { return x + (x === 1 ? ' foto' : ' foto\'s'); }, rij = function (i, t, r) { return '<div class="rijtje">' + ico(i) + '<span>' + t + '</span><small>' + r + '</small></div>'; };
     if (modus === 'los') { $('laagtitel').textContent = foto(n) + ' in Google Drive zetten?'; $('laaglijst').innerHTML = ''; }
@@ -476,6 +480,7 @@
       var staat = (await post({ actie: 'lijst' })).fotos, blijven = staat.filter(function (f) { return !(soort === 'verrassing' && f.eigen && f.soort === 'verrassing' && f.wie === APP.wie && !f.hart); }).length;
       if (blijven + gekozen.length > 500) throw new Error('VOL_500');
       if (!set) set = 's' + Date.now();
+      if (!klaarMet.size && await achtergrond(soort)) return;
       var lijst = gekozen.filter(function (f) { return !klaarMet.has(f); }), i = 0, laatste = null;
       $('voort').hidden = false; $('voort').max = gekozen.length;
       var stand = function () { $('voort').value = klaarMet.size; $('meld').textContent = klaarMet.size + ' van ' + gekozen.length + ' verstuurd. Laat dit scherm open.'; }; stand();
@@ -497,7 +502,46 @@
       $('meld').textContent = fout(x) + (klaarMet.size ? ' ' + klaarMet.size + ' van ' + gekozen.length + ' zijn al verstuurd; tik op Verder om de rest te doen.' : '');
       if (klaarMet.size) $('stuur').textContent = 'Verder';
     }
-    if (slot) slot.release(); bezig = false; $('meldraai').hidden = true; $('stuur').disabled = $('dicht').disabled = $('laagkn').hidden = false;
+    finally { if (slot) slot.release().catch(function () {}); bezig = false; $('meldraai').hidden = true; $('stuur').disabled = $('dicht').disabled = $('laagkn').hidden = false; }
+  };
+
+  // ---------- Versturen op de achtergrond ----------
+  // Eerst alles klaarzetten (daarvoor moet het scherm even open blijven), daarna neemt Chrome het over. Kan dat hier niet, dan false: gewoon versturen.
+  var loopt = false, V = window.hwaVerzend, vTik = 0, vStil = 0;
+  async function achtergrond(soort) {
+    var P = null; try { P = window.parent.hwaVerzend; } catch (e) {} if (!P || !V || !await P.kan()) return false;
+    var i = 0, n = gekozen.length, uit = [], over = 0; $('voort').hidden = false; $('voort').max = n; $('voort').value = 0;
+    var werker = async function () {
+      while (i < n) {
+        var nr = i++, f = gekozen[nr], naam = (f.dag || 'foto') + '_' + nr;
+        for (var p = 0; p < 2; p++) try { uit[nr] = { naam: naam, body: JSON.stringify({ actie: 'foto', code: APP.code, wie: APP.wie, soort: soort, set: set, hart: soort === 'verrassing' && isVast(f), naam: naam, data: await verklein(f) }) }; break; } catch (e) { if (p) over++; }
+        $('voort').value++; $('meld').textContent = $('voort').value + ' van ' + n + ' klaargezet. Laat dit scherm nog even open.';
+      }
+    };
+    await Promise.all([werker(), werker()]); uit = uit.filter(Boolean); if (!uit.length) throw new Error('LEZEN');
+    try {
+      await V.klaarzetten({ set: set, url: SERVER, namen: uit.map(function (x) { return x.naam; }), lijst: JSON.stringify({ actie: 'lijst', code: APP.code, wie: APP.wie }), klaar: JSON.stringify({ actie: 'klaar', code: APP.code, wie: APP.wie, soort: soort, set: set }) }, uit.map(function (x) { return x.body; }));
+      await P.start(true);
+    } catch (e) { console.log('achtergrond lukt niet', e.message); await V.wis().catch(function () {}); return false; }
+    if (soort === 'verrassing') { vast.clear(); try { localStorage.removeItem('fk-vast'); } catch (x) {} }
+    $('voort').hidden = true; $('meld').textContent = 'Het versturen gaat op de achtergrond verder. Je kunt de app nu sluiten.' + (over ? ' ' + over + (over === 1 ? ' foto kon' : ' foto\'s konden') + ' niet gelezen worden.' : '');
+    $('stuur').hidden = true; $('dicht').textContent = 'Sluiten'; verzendKijk(); return true;
+  }
+  async function verzendKijk() {
+    clearTimeout(vTik); var s = null; try { s = V && await V.stand(); } catch (e) {}
+    if (s && s.status === 'klaar') { await V.wis(); if (loopt) { laadNu(); APP.anders(); } s = null; }
+    loopt = !!s; $('verzend').hidden = !s; if (!s) return;
+    var bezigNu = s.status === 'bezig'; $('verzendkn').hidden = bezigNu;
+    if (bezigNu) laadTekst('verzendrij', s.actief ? 'Foto\'s versturen… ' + s.pct + '%' : 'Afronden…');
+    else $('verzendrij').textContent = 'Niet alle foto\'s zijn verstuurd.' + (FOUT[s.fout] ? ' ' + FOUT[s.fout] : '');
+    // Chrome is klaar maar de afronding blijft uit (bijvoorbeeld na een herstart): dan hier afmaken
+    if (bezigNu && !s.actief) { if (!vStil) vStil = Date.now(); else if (Date.now() - vStil > 15000) { vStil = Date.now(); V.afronden().catch(function () {}); } } else vStil = 0;
+    if (bezigNu) vTik = setTimeout(verzendKijk, 2000);
+  }
+  $('verzendverder').onclick = async function () { this.disabled = true; try { await V.status('bezig'); await window.parent.hwaVerzend.start(false); } catch (e) { await V.status('mislukt', { fout: e.message }); } this.disabled = false; verzendKijk(); };
+  $('verzendweg').onclick = async function () {
+    if (!confirm('De nieuwe foto\'s weggooien? Je vorige foto\'s blijven staan.')) return; laadTekst('verzendrij', 'Bezig…'); $('verzendkn').hidden = true;
+    try { var s = await V.stand(), ids = (await post({ actie: 'lijst' })).fotos.filter(function (f) { return f.set === s.set; }).map(function (f) { return f.id; }); await perStuk(ids, { actie: 'weg' }); await V.wis(); laadNu(); } catch (e) { alert(fout(e)); } verzendKijk();
   };
 
   // ---------- Google Drive: per persoon, in groepen ----------
@@ -653,7 +697,7 @@
       await post({ actie: 'uit', ids: [oud.id], stand: 2 });
     });
   };
-  laadNu();
+  laadNu(); verzendKijk();
 })();
 </script>
 </body>
