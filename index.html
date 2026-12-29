@@ -90,6 +90,7 @@
   <button id="tandwiel" type="button" title="Instellingen" aria-label="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <div id="instPaneel">
     <div class="ikop"><b>Instellingen</b><button id="iSluit" type="button" aria-label="Sluiten">✕</button></div>
+    <div class="iveld" id="iStartRij" style="display:none"><label for="iStart">Dashboard</label><select id="iStart"><option value="aan">Aan</option><option value="uit">Uit</option></select></div>
     <button id="iFotos" type="button" class="ibreed">Foto's beheren</button>
     <div class="iklein" id="iTelefoon">Kies welke foto's op de tablet te zien zijn.</div>
     <div id="iGroot">
@@ -242,6 +243,8 @@
         } catch (x) {}
       }
       $i('iVol').addEventListener('change', function () { try { localStorage.setItem('hwa-vol', this.value); } catch (e) {} vol(this.value === 'aan'); });
+      // dashboard aan/uit: de app onthoudt de keuze zelf en geeft hem door bij het openen van dit menu
+      $i('iStart').addEventListener('change', function () { try { if (appBron) appBron.postMessage({ hwa: 'dashboard', aan: this.value === 'aan' }, '*'); } catch (e) {} });
       if (!document.documentElement.requestFullscreen) $i('iVol').parentNode.style.display = 'none';
       var appBron = null;
       function stuurKlok() { try { if (appBron) appBron.postMessage({ hwa: 'klok', stijl: opg('hwa-klok', 'digitaal'), vul: opg('hwa-weergave', 'rand') === 'vul', sec: Number(opg('hwa-sec', '')) || 0 }, '*'); } catch (e) {} }
@@ -363,7 +366,7 @@
         else if (d.hwa === 'vraagWiel') { appBron = e.source; eigen = true; wiel.style.display = 'none'; try { e.source.postMessage({ hwa: 'wiel', aan: true, let: !!handle && !mag }, '*'); } catch (x) {} }
         else if (d.hwa === 'tik') { try { localStorage.setItem('hwa-tablet', d.tablet ? '1' : '0'); } catch (x) {} vol(true); }
         else if (d.hwa === 'typen') vol(false);   // toetsenbord: gewone weergave, anders valt het invoerveld erachter
-        else if (d.hwa === 'instellingen') { plaatsPaneel(d); wielKlik(); }
+        else if (d.hwa === 'instellingen') { toon($i('iStartRij'), typeof d.start === 'boolean'); $i('iStart').value = d.start ? 'aan' : 'uit'; plaatsPaneel(d); wielKlik(); }
         else if (d.hwa === 'code' && wachtFotos) { wachtFotos = false; toonFotos(d); }
         else if (d.hwa === 'herlaad' && document.getElementById('fotoScherm')) straksHerladen = true;   // eerst het fotoscherm afmaken
         else if (d.hwa === 'herlaad') {   // nieuwe versie: app opnieuw laden
