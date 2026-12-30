@@ -343,9 +343,17 @@
         history.pushState({ fotos: 1 }, '');   // terugknop van de telefoon sluit alleen dit scherm
       }
       window.addEventListener('popstate', function () {
-        var f = document.getElementById('fotoScherm'); if (!f) return;
-        f.remove(); window.hwaFotos = null; if (straksHerladen) location.reload();
+        var f = document.getElementById('fotoScherm');
+        if (f) { f.remove(); window.hwaFotos = null; if (straksHerladen) location.reload(); else diepGelijk(); return; }
+        if (diepStil) { diepStil = false; return diepGelijk(); }
+        if (diep && !(history.state && history.state.diep)) { diep = false; try { appBron.postMessage({ hwa: 'terug' }, '*'); } catch (x) {} }
       });
+      // ---------- Terugknop van de telefoon: is er in de app iets open, dan eerst terug naar de tegels ----------
+      var diep = false, diepStil = false;
+      function diepGelijk() {
+        if (diepStil || document.getElementById('fotoScherm')) return; var staat = !!(history.state && history.state.diep);
+        if (diep && !staat) history.pushState({ diep: 1 }, ''); else if (!diep && staat) { diepStil = true; history.back(); }
+      }
       $i('iSaver').addEventListener('click', function () { paneel.classList.remove('open'); wiel.classList.remove('open'); vol(true); try { if (appBron) appBron.postMessage({ hwa: 'startSaver' }, '*'); } catch (e) {} });
       $i('iFotos').addEventListener('click', function () { paneel.classList.remove('open'); wiel.classList.remove('open'); vraagFotos(); });
       if (location.hash === '#fotos') { history.replaceState(null, '', location.pathname); vraagFotos(); }
@@ -365,6 +373,7 @@
         else if (d.hwa === 'vraagKlok') { appBron = e.source; stuurKlok(); }
         else if (d.hwa === 'vraagWiel') { appBron = e.source; eigen = true; wiel.style.display = 'none'; try { e.source.postMessage({ hwa: 'wiel', aan: true, let: !!handle && !mag }, '*'); } catch (x) {} }
         else if (d.hwa === 'tik') { try { localStorage.setItem('hwa-tablet', d.tablet ? '1' : '0'); } catch (x) {} vol(true); }
+        else if (d.hwa === 'diep') { diep = !!d.aan; diepGelijk(); }
         else if (d.hwa === 'typen') vol(false);   // toetsenbord: gewone weergave, anders valt het invoerveld erachter
         else if (d.hwa === 'instellingen') { toon($i('iStartRij'), typeof d.start === 'boolean'); $i('iStart').value = d.start ? 'aan' : 'uit'; plaatsPaneel(d); wielKlik(); }
         else if (d.hwa === 'code' && wachtFotos) { wachtFotos = false; toonFotos(d); }
